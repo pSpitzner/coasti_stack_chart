@@ -146,7 +146,7 @@ export const components: ComponentAnchor[] = [
     },
     {
         id: "cp_frontend_content",
-        tooltipHeading: "Frontend-Inhalt",
+        tooltipHeading: "Frontend-Inhalte",
         tooltipText:
             "Zentrale Idee des coasti-Stacks ist, dass alle Inhalte als Quellcode vorliegen, der versionskontrolliert werden kann. So stellen Content-Pakete ihre Berichte als einfache YAML-Dateien bereit, die direkt in Superset importiert werden können.",
         x: layout.columns.center,
@@ -176,7 +176,7 @@ export const components: ComponentAnchor[] = [
     },
     {
         id: "cp_ingestion",
-        tooltipHeading: "Datenübernahme",
+        tooltipHeading: "Ingestion",
         tooltipText:
             "In der sogenannten „Ingestion“ wird eine Teilmenge der Rohdaten vom Fachverfahren in eine dedizierte Datenbank kopiert. Dies geschieht meist in Nachtläufen, sodass der Betrieb des Fachverfahrens vom Content-Paket unbeeinflusst bleibt.",
         x: layout.columns.center,
@@ -186,7 +186,7 @@ export const components: ComponentAnchor[] = [
     },
     {
         id: "cp_storage",
-        tooltipHeading: "Speicher",
+        tooltipHeading: "Storage",
         tooltipText:
             "Enthält sowohl eine Kopie der benötigten Rohdaten als auch die aufbereiteten BI-Daten. Viele Content-Pakete nutzen eine leichtgewichtige DuckDB, die keinen dedizierten Server benötigt.",
         x: layout.columns.center + 38 + dimensions.smallGap,
@@ -206,7 +206,7 @@ export const components: ComponentAnchor[] = [
     },
     {
         id: "fachverfahren_storage",
-        tooltipHeading: "Quellspeicher",
+        tooltipHeading: "Fachverfahren (Storage)",
         tooltipText:
             "Die Datenbank der Fachverfahren liegt häufig auf eigenen Servern und spiegelt tagesaktuell den Stand der Sachbearbeitung wider. Content-Pakete greifen ausschließlich lesend zu und beschränken sich auf eine Teilmenge der Daten.",
         x: layout.columns.center + 38 + dimensions.smallGap,

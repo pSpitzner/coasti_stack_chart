@@ -1,5 +1,5 @@
 import "./scrolly.css";
-import { components, hoverRegions, logo, mount, products, servers, type ChartController } from "../main";
+import { components, mount, products, servers, type ChartController } from "../main";
 import type { ChartHighlight } from "../chart/CoastiCanvas";
 
 interface StoryStep {
@@ -9,17 +9,18 @@ interface StoryStep {
     highlight: ChartHighlight | null;
 }
 
-interface StoryStepElements {
-    step: StoryStep;
-    section: HTMLElement;
-    heading: HTMLHeadingElement;
-    text: HTMLParagraphElement;
-}
-
 function plainText(markup: string): string {
     return markup
         .replace(/<br\s*\/?>/gi, "\n\n")
         .replace(/<[^>]*>/g, "");
+}
+
+function renderStoryText(element: HTMLParagraphElement, markup: string): void {
+    element.replaceChildren();
+    markup.split(/<br\s*\/?>/gi).forEach((line, index) => {
+        if (index > 0) element.append(document.createElement("br"));
+        element.append(document.createTextNode(line));
+    });
 }
 
 function isCoastiLogo(target: EventTarget | null): boolean {
@@ -27,14 +28,21 @@ function isCoastiLogo(target: EventTarget | null): boolean {
     return target.closest('[data-logo-component="coasti"]') !== null;
 }
 
-const productSteps: StoryStep[] = products.map((product) => ({
-    id: product.id,
-    title: "Produkte",
-    text: product.id === "third-product"
-        ? plainText(hoverRegions.find((region) => region.id === "weitere-column")?.tooltipText ?? "")
-        : plainText(products[0]?.tooltipText ?? ""),
-    highlight: { kind: "architecture", id: product.id },
-}));
+const introStep: StoryStep = {
+    id: "intro",
+    title: "",
+    text: "Scrolle um mehr zu erfahren!",
+    highlight: null,
+};
+
+const overviewStep: StoryStep = {
+    id: "overview",
+    title: "coasti-Stack",
+    text: plainText("coasti ist eine Software-Harmonie aus verschiedenen Open-Source-Komponenten. Im Kern definiert coasti einen Standard, um die Bauteile so zu strukturieren, dass sie gut zusammenarbeiten."),
+    highlight: null,
+};
+
+const logoHighlight: ChartHighlight = { kind: "logo" };
 
 const serverOrder = ["frontend-server", "backend-server", "source-server"];
 const serverSteps: StoryStep[] = serverOrder.map((id) => {
@@ -42,16 +50,47 @@ const serverSteps: StoryStep[] = serverOrder.map((id) => {
     if (!server) throw new Error(`Missing scrollytelling server: ${id}`);
     return {
         id: server.id,
-        title: plainText(server.text),
+        title: server.tooltipHeading ?? plainText(server.text),
         text: plainText(server.tooltipText ?? ""),
         highlight: { kind: "architecture", id: server.id },
     };
 });
 
+const productSteps: StoryStep[] = [
+    {
+        id: "first-product",
+        title: "Produkte",
+        text: "Ein coasti-Produkt kombiniert die Daten und Frontend-Bausteine für einen bestimmten Anwendungsfall und setzt in der Regel auf einem bestehenden Fachverfahren auf.<br>coasti skaliert dabei ganz natürlich in die Breite: Produkte leben problemlos nebeneinander.",
+        highlight: { kind: "architecture", id: "first-product" },
+    },
+    {
+        id: "second-product",
+        title: "",
+        text: "Jedes Produkt besteht aus mehreren Komponenten. Der Aufbau ist immer ähnlich, und wir schauen gleich genauer hin.",
+        highlight: { kind: "architecture", id: "second-product" },
+    },
+    {
+        id: "third-product",
+        title: "",
+        text: "Jede:r kann eigene Pakete bauen und beitragen. Die Komponenten eines Pakets lassen sich frei zusammenstellen. Als Starthilfe findet sich in unserem GitHub-Repo ein Beispiel für ein Content-Paket.",
+        highlight: { kind: "architecture", id: "third-product" },
+    },
+];
+
 const productTwo = products.find((product) => product.id === "second-product");
 if (!productTwo) throw new Error("Missing Product 2 scrollytelling anchor.");
 
-const productTwoComponentSteps: StoryStep[] = productTwo.componentIds.map((id) => {
+const productTwoComponentOrder = [
+    "fachverfahren",
+    "fachverfahren_storage",
+    "cp_ingestion",
+    "cp_storage",
+    "cp_transformation",
+    "cp_orchestration",
+    "cp_frontend_content",
+];
+
+const productTwoComponentSteps: StoryStep[] = productTwoComponentOrder.map((id) => {
     const component = components.find((item) => item.id === id);
     if (!component) throw new Error(`Missing Product 2 component: ${id}`);
     return {
@@ -62,22 +101,9 @@ const productTwoComponentSteps: StoryStep[] = productTwo.componentIds.map((id) =
     };
 });
 
-const introStep: StoryStep = {
-    id: "intro",
-    title: "",
-    text: "Scrolle um mehr zu erfahren",
-    highlight: null,
-};
-
-const overviewStep: StoryStep = {
-    id: "overview",
-    title: "coasti-Stack",
-    text: plainText(logo.tooltipText),
-    highlight: { kind: "logo" },
-};
-
 const storySteps = [
     introStep,
+    overviewStep,
     ...serverSteps,
     ...productSteps,
     ...productTwoComponentSteps,
@@ -105,25 +131,7 @@ export function mountScrollytelling(target: string | HTMLElement): void {
 
     const storyColumn = document.createElement("div");
     storyColumn.className = "coasti-scrollytelling__story";
-    const storyFade = document.createElement("div");
-    storyFade.className = "coasti-scrollytelling__fade";
-    storyFade.setAttribute("aria-hidden", "true");
-    const blurSteps = [8, 4, 1];
-    for (const edge of ["top", "bottom"] as const) {
-        const stripContainer = document.createElement("div");
-        stripContainer.className = `coasti-scrollytelling__fade-strips coasti-scrollytelling__fade-strips--${edge}`;
-        blurSteps.forEach((blur, index) => {
-            const strip = document.createElement("span");
-            strip.classList.add(
-                "coasti-scrollytelling__fade-strip",
-                `coasti-scrollytelling__fade-strip--step-${index + 1}`,
-            );
-            strip.style.setProperty("--fade-blur", `${blur}px`);
-            stripContainer.append(strip);
-        });
-        storyFade.append(stripContainer);
-    }
-    const stepElements = new Map<string, StoryStepElements>();
+    storyColumn.lang = "de";
     for (const step of storySteps) {
         const section = document.createElement("section");
         section.className = "coasti-scrollytelling__step";
@@ -131,71 +139,53 @@ export function mountScrollytelling(target: string | HTMLElement): void {
         const heading = document.createElement("h2");
         const text = document.createElement("p");
         heading.textContent = step.title;
-        text.textContent = step.text;
+        renderStoryText(text, step.text);
         section.append(heading, text);
         storyColumn.append(section);
-        stepElements.set(step.id, { step, section, heading, text });
     }
+
+    const storyFade = document.createElement("div");
+    storyFade.className = "coasti-scrollytelling__fade";
+    storyFade.setAttribute("aria-hidden", "true");
     host.append(chartStage, storyColumn, storyFade);
 
     let controller: ChartController | undefined;
     let logoHovered = false;
     let touchOverviewActive = false;
     let activeStep = introStep;
-    let displayedStepId = introStep.id;
 
-    const renderActiveStep = () => {
-        const selectedStep = logoHovered || touchOverviewActive ? overviewStep : activeStep;
-        const currentElements = stepElements.get(activeStep.id);
-        if (!currentElements) return;
-
-        if (displayedStepId !== activeStep.id) {
-            const previousElements = stepElements.get(displayedStepId);
-            if (previousElements) {
-                previousElements.heading.textContent = previousElements.step.title;
-                previousElements.text.textContent = previousElements.step.text;
-            }
-            displayedStepId = activeStep.id;
-        }
-        currentElements.heading.textContent = selectedStep.title;
-        currentElements.text.textContent = selectedStep.text;
-        currentElements.text.classList.toggle(
-            "is-intro-prompt",
-            selectedStep.id === introStep.id,
+    const updateHighlight = () => {
+        controller?.setHighlight(
+            logoHovered || touchOverviewActive ? logoHighlight : activeStep.highlight,
         );
-        currentElements.section.setAttribute("aria-live", "polite");
-        controller?.setHighlight(selectedStep.highlight);
     };
 
     controller = mount(chartHost, {
         showLogoTooltip: false,
         showTooltips: false,
-        onLogoHoverChange: (hovered) => {
-            logoHovered = hovered;
-            renderActiveStep();
-        },
     });
     controller.setScrollerMode(true);
-    renderActiveStep();
+    updateHighlight();
 
-    // Pointer hover is disabled for chart items in scroller mode. The coasti
-    // logo remains the overview trigger and uses the same programmatic hover state.
-    chartHost.addEventListener("pointerover", (event) => {
-        if (!isCoastiLogo(event.target) || isCoastiLogo((event as PointerEvent).relatedTarget)) return;
-        logoHovered = true;
-        renderActiveStep();
-    });
-    chartHost.addEventListener("pointerout", (event) => {
-        if (!isCoastiLogo(event.target) || isCoastiLogo((event as PointerEvent).relatedTarget)) return;
-        logoHovered = false;
-        renderActiveStep();
-    });
+    // Desktop mouse can hover the logo for the overview. On touch scrollers,
+    // use the explicit tap handler below instead of mouse-style pointer hover.
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        chartHost.addEventListener("pointerover", (event) => {
+            if (!isCoastiLogo(event.target) || isCoastiLogo((event as PointerEvent).relatedTarget)) return;
+            logoHovered = true;
+            updateHighlight();
+        });
+        chartHost.addEventListener("pointerout", (event) => {
+            if (!isCoastiLogo(event.target) || isCoastiLogo((event as PointerEvent).relatedTarget)) return;
+            logoHovered = false;
+            updateHighlight();
+        });
+    }
 
-    // On touchscreens a tap pins the overview until the next tap or story step.
     chartHost.addEventListener("click", (event) => {
         if (!window.matchMedia("(hover: none)").matches || !isCoastiLogo(event.target)) return;
         touchOverviewActive = !touchOverviewActive;
-        renderActiveStep();
+        updateHighlight();
     });
 
     const stepById = new Map(storySteps.map((step) => [step.id, step]));
@@ -207,7 +197,7 @@ export function mountScrollytelling(target: string | HTMLElement): void {
             if (host.scrollTop < chartStage.offsetHeight && activeStep.id !== introStep.id) {
                 activeStep = introStep;
                 touchOverviewActive = false;
-                renderActiveStep();
+                updateHighlight();
             }
             return;
         }
@@ -217,7 +207,7 @@ export function mountScrollytelling(target: string | HTMLElement): void {
         if (!step || step.id === activeStep.id) return;
         activeStep = step;
         touchOverviewActive = false;
-        renderActiveStep();
+        updateHighlight();
     }, {
         root: host,
         rootMargin: "-40% 0px -40% 0px",

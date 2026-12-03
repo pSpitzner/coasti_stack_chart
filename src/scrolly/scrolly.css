@@ -9,6 +9,7 @@
     overflow-y: auto;
     overscroll-behavior-y: contain;
     scroll-snap-type: y mandatory;
+    background: var(--coasti-page-background, #d1e1ec);
 }
 
 .coasti-scrollytelling__chart-stage {
@@ -22,7 +23,7 @@
     width: 100%;
     height: 100svh;
     padding: clamp(12px, 2vw, 28px);
-    background: var(--coasti-page-background, transparent);
+    background: var(--coasti-page-background, #d1e1ec);
     scroll-snap-align: start;
 }
 
@@ -47,7 +48,7 @@
 
 .coasti-scrollytelling__story {
     min-width: 0;
-    background: var(--coasti-page-background, transparent);
+    background: var(--coasti-page-background, #d1e1ec);
 }
 
 .coasti-scrollytelling__fade {
@@ -58,66 +59,37 @@
     bottom: 0;
     left: 50%;
     width: 50vw;
-    background: transparent;
-    pointer-events: none;
-}
-
-.coasti-scrollytelling__fade-strips {
-    position: absolute;
-    top: 0;
-    right: 0;
-    left: 0;
-    display: flex;
-    flex-direction: column;
-    height: 48px;
-    overflow: hidden;
-}
-
-.coasti-scrollytelling__fade-strips::after {
-    position: absolute;
-    z-index: 1;
-    inset: 0;
-    background: linear-gradient(to bottom, var(--coasti-page-background, transparent), transparent);
-    content: "";
-    pointer-events: none;
-}
-
-.coasti-scrollytelling__fade-strips--bottom {
-    top: auto;
-    bottom: 0;
-    transform: scaleY(-1);
-}
-
-.coasti-scrollytelling__fade-strip {
-    position: relative;
-    z-index: 0;
-    flex: none;
-    height: 32px;
-    background: transparent;
-    -webkit-backdrop-filter: blur(var(--fade-blur));
-    backdrop-filter: blur(var(--fade-blur));
+    background: linear-gradient(
+        to bottom,
+        var(--coasti-page-background, #d1e1ec),
+        transparent 96px,
+        transparent calc(100% - 96px),
+        var(--coasti-page-background, #d1e1ec)
+    );
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
     -webkit-mask-image: linear-gradient(
         to bottom,
-        #000 0%,
-        rgb(0 0 0 / 0.4) 65%,
-        transparent 100%
+        #000,
+        transparent 96px,
+        transparent calc(100% - 96px),
+        #000
     );
     mask-image: linear-gradient(
         to bottom,
-        #000 0%,
-        rgb(0 0 0 / 0.4) 65%,
-        transparent 100%
+        #000,
+        transparent 96px,
+        transparent calc(100% - 96px),
+        #000
     );
-}
-
-.coasti-scrollytelling__fade-strip + .coasti-scrollytelling__fade-strip {
-    margin-top: -24px;
+    pointer-events: none;
 }
 
 .coasti-scrollytelling__step {
     display: flex;
     flex-direction: column;
     justify-content: center;
+    align-items: stretch;
     box-sizing: border-box;
     width: 100%;
     height: 100svh;
@@ -128,18 +100,26 @@
 }
 
 .coasti-scrollytelling__step h2 {
-    margin: 0 0 12px;
+    width: 100%;
+    max-width: 38ch;
+    margin: 0 auto 12px;
+    text-align: center;
     font: 600 clamp(1.15rem, 2vw, 1.65rem) / 1.2 "Space Grotesk", sans-serif;
 }
 
 .coasti-scrollytelling__step p {
-    max-width: 48ch;
-    margin: 0;
+    width: 100%;
+    max-width: 38ch;
+    margin: 0 auto;
     font: 400 1rem / 1.6 "Archivo", sans-serif;
+    text-align: justify;
+    hyphens: auto;
     white-space: pre-line;
 }
 
-.coasti-scrollytelling__step p.is-intro-prompt {
+.coasti-scrollytelling__step:first-child p {
+    width: 100%;
+    max-width: none;
     padding-top: 24px;
     text-align: center;
 }
@@ -149,12 +129,6 @@
 }
 
 @media (max-width: 760px) {
-    .coasti-scrollytelling__fade {
-        top: 42svh;
-        left: 0;
-        width: 100vw;
-    }
-
     .coasti-scrollytelling {
         display: block;
     }
@@ -181,12 +155,28 @@
         max-height: 42svh;
     }
 
+    .coasti-scrollytelling__fade {
+        top: 42svh;
+        left: 0;
+        width: 100vw;
+        background: linear-gradient(
+            to bottom,
+            var(--coasti-page-background, #d1e1ec),
+            transparent 96px,
+            transparent calc(100% - 96px),
+            var(--coasti-page-background, #d1e1ec)
+        );
+    }
+
     .coasti-scrollytelling__step {
         justify-content: flex-start;
-        height: 100svh;
-        min-height: 100svh;
         padding: 56px 16px 16px;
         scroll-margin-top: 42svh;
+    }
+
+    .coasti-scrollytelling__step:last-child {
+        height: calc(100svh - 42svh);
+        min-height: calc(100svh - 42svh);
     }
 
     .coasti-scrollytelling__step h2 {
