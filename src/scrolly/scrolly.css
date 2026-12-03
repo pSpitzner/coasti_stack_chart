@@ -11,12 +11,6 @@
     scroll-snap-type: y mandatory;
 }
 
-@media (hover: hover) and (pointer: fine) {
-    .coasti-scrollytelling {
-        scroll-snap-type: y proximity;
-    }
-}
-
 .coasti-scrollytelling__chart-stage {
     position: sticky;
     z-index: 2;
@@ -52,18 +46,19 @@
 }
 
 .coasti-scrollytelling__story {
-    --coasti-story-window-top: 0px;
-    --coasti-story-window-height: 100svh;
     min-width: 0;
     background: var(--coasti-page-background, transparent);
 }
 
 .coasti-scrollytelling__fade {
-    position: sticky;
-    z-index: 3;
-    top: var(--coasti-story-window-top);
-    height: var(--coasti-story-window-height);
-    margin-bottom: calc(var(--coasti-story-window-height) * -1);
+    position: fixed;
+    z-index: 10;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 50%;
+    width: 50vw;
+    background: transparent;
     pointer-events: none;
 }
 
@@ -74,8 +69,17 @@
     left: 0;
     display: flex;
     flex-direction: column;
-    height: 80px;
+    height: 48px;
     overflow: hidden;
+}
+
+.coasti-scrollytelling__fade-strips::after {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: linear-gradient(to bottom, var(--coasti-page-background, transparent), transparent);
+    content: "";
+    pointer-events: none;
 }
 
 .coasti-scrollytelling__fade-strips--bottom {
@@ -85,32 +89,29 @@
 }
 
 .coasti-scrollytelling__fade-strip {
+    position: relative;
+    z-index: 0;
     flex: none;
-    height: 20px;
+    height: 32px;
+    background: transparent;
     -webkit-backdrop-filter: blur(var(--fade-blur));
     backdrop-filter: blur(var(--fade-blur));
-}
-
-.coasti-scrollytelling__fade-strip--masked {
-    margin-top: -15px;
     -webkit-mask-image: linear-gradient(
         to bottom,
-        transparent 0%,
-        #000 25%,
-        #000 70%,
+        #000 0%,
+        rgb(0 0 0 / 0.4) 65%,
         transparent 100%
     );
     mask-image: linear-gradient(
         to bottom,
-        transparent 0%,
-        #000 25%,
-        #000 70%,
+        #000 0%,
+        rgb(0 0 0 / 0.4) 65%,
         transparent 100%
     );
 }
 
-.coasti-scrollytelling__fade-strip:first-child {
-    height: 60px;
+.coasti-scrollytelling__fade-strip + .coasti-scrollytelling__fade-strip {
+    margin-top: -24px;
 }
 
 .coasti-scrollytelling__step {
@@ -138,14 +139,20 @@
     white-space: pre-line;
 }
 
+.coasti-scrollytelling__step p.is-intro-prompt {
+    padding-top: 24px;
+    text-align: center;
+}
+
 .coasti-scrollytelling__step h2:empty {
     display: none;
 }
 
 @media (max-width: 760px) {
-    .coasti-scrollytelling__story {
-        --coasti-story-window-top: 42svh;
-        --coasti-story-window-height: 58svh;
+    .coasti-scrollytelling__fade {
+        top: 42svh;
+        left: 0;
+        width: 100vw;
     }
 
     .coasti-scrollytelling {
@@ -178,7 +185,7 @@
         justify-content: flex-start;
         height: 100svh;
         min-height: 100svh;
-        padding: 32px 16px 16px;
+        padding: 56px 16px 16px;
         scroll-margin-top: 42svh;
     }
 

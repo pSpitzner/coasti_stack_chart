@@ -108,22 +108,21 @@ export function mountScrollytelling(target: string | HTMLElement): void {
     const storyFade = document.createElement("div");
     storyFade.className = "coasti-scrollytelling__fade";
     storyFade.setAttribute("aria-hidden", "true");
-    const blurSteps = [8, 6, 4, 2, 1];
+    const blurSteps = [8, 4, 1];
     for (const edge of ["top", "bottom"] as const) {
         const stripContainer = document.createElement("div");
         stripContainer.className = `coasti-scrollytelling__fade-strips coasti-scrollytelling__fade-strips--${edge}`;
         blurSteps.forEach((blur, index) => {
             const strip = document.createElement("span");
-            strip.className = "coasti-scrollytelling__fade-strip";
-            if (index > 0) {
-                strip.classList.add("coasti-scrollytelling__fade-strip--masked");
-            }
+            strip.classList.add(
+                "coasti-scrollytelling__fade-strip",
+                `coasti-scrollytelling__fade-strip--step-${index + 1}`,
+            );
             strip.style.setProperty("--fade-blur", `${blur}px`);
             stripContainer.append(strip);
         });
         storyFade.append(stripContainer);
     }
-    storyColumn.append(storyFade);
     const stepElements = new Map<string, StoryStepElements>();
     for (const step of storySteps) {
         const section = document.createElement("section");
@@ -137,7 +136,7 @@ export function mountScrollytelling(target: string | HTMLElement): void {
         storyColumn.append(section);
         stepElements.set(step.id, { step, section, heading, text });
     }
-    host.append(chartStage, storyColumn);
+    host.append(chartStage, storyColumn, storyFade);
 
     let controller: ChartController | undefined;
     let logoHovered = false;
@@ -160,6 +159,10 @@ export function mountScrollytelling(target: string | HTMLElement): void {
         }
         currentElements.heading.textContent = selectedStep.title;
         currentElements.text.textContent = selectedStep.text;
+        currentElements.text.classList.toggle(
+            "is-intro-prompt",
+            selectedStep.id === introStep.id,
+        );
         currentElements.section.setAttribute("aria-live", "polite");
         controller?.setHighlight(selectedStep.highlight);
     };
