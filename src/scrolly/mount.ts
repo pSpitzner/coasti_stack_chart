@@ -216,4 +216,68 @@ export function mountScrollytelling(target: string | HTMLElement): void {
 
     storyColumn.querySelectorAll<HTMLElement>("[data-story-step]")
         .forEach((section) => observer.observe(section));
+
+    const hasMouseWheel = window.matchMedia("(any-hover: hover) and (any-pointer: fine)");
+    let wheelDelta = 0;
+    let wheelLocked = false;
+    let wheelUnlockTimer = 0;
+    const scheduleWheelUnlock = () => {
+        window.clearTimeout(wheelUnlockTimer);
+        wheelUnlockTimer = window.setTimeout(() => {
+            wheelLocked = false;
+        }, 550);
+    };
+
+    const stepScrollPositions = () =>
+        Array.from(storyColumn.querySelectorAll<HTMLElement>("[data-story-step]"))
+            .map((section) => {
+                const sectionTop = section.getBoundingClientRect().top -
+                    host.getBoundingClientRect().top + host.scrollTop;
+                const snapMargin = Number.parseFloat(
+                    window.getComputedStyle(section).scrollMarginTop,
+                ) || 0;
+                return Math.max(0, sectionTop - snapMargin);
+            });
+
+    const advanceOneStep = (direction: number) => {
+        const positions = stepScrollPositions();
+        if (positions.length === 0) return;
+
+        let currentIndex = 0;
+        let currentDistance = Infinity;
+        positions.forEach((position, index) => {
+            const distance = Math.abs(position - host.scrollTop);
+            if (distance < currentDistance) {
+                currentIndex = index;
+                currentDistance = distance;
+            }
+        });
+
+        const nextIndex = Math.max(0, Math.min(positions.length - 1, currentIndex + direction));
+        if (nextIndex === currentIndex) return;
+
+        wheelLocked = true;
+        host.scrollTo({ top: positions[nextIndex], behavior: "smooth" });
+        scheduleWheelUnlock();
+    };
+
+    host.addEventListener("wheel", (event: WheelEvent) => {
+        if (!hasMouseWheel.matches || event.ctrlKey ||
+            Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+
+        event.preventDefault();
+        if (wheelLocked) {
+            wheelDelta = 0;
+            scheduleWheelUnlock();
+            return;
+        }
+
+        wheelDelta += event.deltaY;
+        if (Math.abs(wheelDelta) < 80) return;
+
+        const direction = Math.sign(wheelDelta);
+        wheelDelta = 0;
+        advanceOneStep(direction);
+    }, { passive: false });
+
 }

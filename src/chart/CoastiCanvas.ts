@@ -148,7 +148,14 @@ export class CoastiCanvas {
             "viewBox",
             this.coordinates.canvasViewBox(
                 this.layout,
-                enabled ? { left: 18, right: 12, top: 12, bottom: 12 } : undefined,
+                enabled
+                    ? {
+                        left: 18,
+                        right: 12,
+                        top: 12,
+                        bottom: window.matchMedia("(max-width: 760px)").matches ? 6 : 12,
+                    }
+                    : undefined,
             ),
         );
         this.clearHighlight();
