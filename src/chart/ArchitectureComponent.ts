@@ -7,7 +7,7 @@ import { setGroupLinked } from "./groupLinking";
 const iconFiles = import.meta.glob("../../icons/*.svg", {
     eager: true,
     import: "default",
-    query: "?url",
+    query: "?raw",
 }) as Record<string, string>;
 
 export type ArchitectureTextPosition = "left" | "right" | "above" | "below";
@@ -41,9 +41,15 @@ const defaultArchitectureOptions = {
     textGap: 4,
 };
 
+const iconAliases: Record<string, string> = {
+    box: "box_free",
+    "server-logo-gray": "server-logo",
+};
+
 function sourceFor(iconId: string): string {
+    const sourceIconId = iconAliases[iconId] ?? iconId;
     const filePath = Object.keys(iconFiles).find((path) =>
-        path.endsWith(`/${iconId}.svg`),
+        path.endsWith(`/${sourceIconId}.svg`),
     );
 
     if (!filePath) {
@@ -107,17 +113,28 @@ export class ArchitectureComponent {
             .attr("role", "group")
             .attr("aria-label", this.anchor.text);
 
-        this.group
-            .append("image")
-            .attr("class", "architecture-component-icon")
-            .attr("href", sourceFor(this.anchor.iconId))
-            .attr("x", x)
-            .attr("y", y)
-            .attr("width", iconWidth)
-            .attr("height", iconHeight)
-            .attr("preserveAspectRatio", "xMidYMid meet")
-            .attr("role", "img")
-            .attr("aria-label", `${this.anchor.text} icon`);
+        const iconDocument = new DOMParser().parseFromString(
+            sourceFor(this.anchor.iconId)
+                .replace(/<\?xml[^>]*\?>/i, "")
+                .replace(/<!DOCTYPE[\s\S]*?>/i, ""),
+            "image/svg+xml",
+        );
+        if (iconDocument.documentElement.localName === "parsererror") {
+            throw new Error(`Could not parse ${this.anchor.iconId}.svg`);
+        }
+        const icon = document.importNode(
+            iconDocument.documentElement,
+            true,
+        ) as unknown as SVGSVGElement;
+        icon.setAttribute("class", "architecture-component-icon");
+        icon.setAttribute("x", String(x));
+        icon.setAttribute("y", String(y));
+        icon.setAttribute("width", String(iconWidth));
+        icon.setAttribute("height", String(iconHeight));
+        icon.setAttribute("preserveAspectRatio", "xMidYMid meet");
+        icon.setAttribute("role", "img");
+        icon.setAttribute("aria-label", `${this.anchor.text} icon`);
+        this.group.node()?.appendChild(icon);
 
         switch (this.anchor.textPosition ?? defaultArchitectureOptions.textPosition) {
             case "left":

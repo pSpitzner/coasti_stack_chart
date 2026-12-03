@@ -52,6 +52,8 @@
 
 /* Demo page and shell. Embedders can provide their own wrapper styles. */
 .coasti-demo-page {
+    --coasti-outer-component-color: #0e4b60;
+    --coasti-source-server-color: #808080;
     margin: 0;
     min-width: 320px;
     background: #071a20;
@@ -183,12 +185,17 @@
 
 /* Architecture icons: servers and product markers */
 .architecture-component {
+    --coasti-icon-color: var(--coasti-outer-component-color, #0e4b60);
     cursor: pointer;
     transform-box: fill-box;
     transform-origin: center;
     transition:
         transform var(--coasti-transition-duration) ease,
         filter var(--coasti-transition-duration) ease;
+}
+
+.architecture-component[data-architecture-component="source-server"] {
+    --coasti-icon-color: var(--coasti-source-server-color, #808080);
 }
 
 .architecture-component.is-hovered,
@@ -206,7 +213,7 @@
 }
 
 .architecture-component-text {
-    fill: #0e4d62;
+    fill: var(--coasti-outer-component-color, #0e4b60);
     font-family: Arial, sans-serif;
     font-size: var(--architecture-text-size);
     font-weight: 700;
@@ -214,8 +221,15 @@
 
 .architecture-component[data-architecture-component="source-server"]
     .architecture-component-text {
-    fill: #808080;
+    fill: var(--coasti-source-server-color, #808080);
 }
+
+body.coasti-demo-page[data-theme="dark"] {
+    --coasti-outer-component-color: #88abba;
+    --coasti-source-server-color: #979797;
+    background: #222b34;
+}
+
 
 /* Inner matrix components and their hover relationships */
 .component {

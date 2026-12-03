@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="100%" height="100%" viewBox="0 0 237 143" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
+    <g transform="matrix(1,0,0,1,-2684.246543,-2260.627088)">
+        <g transform="matrix(1,0,0,1.100794,1.491209,0)">
+            <g transform="matrix(2.619489,0,0,2.379637,-1569.817159,1824.573649)">
+                <path d="M1637.293,111.756L1623.436,107.777L1656.22,98.447L1668.967,103.83L1679.053,96.258L1709.891,103.058L1700.079,110.726L1713.725,124.216L1681.259,133.877L1669.207,121.322L1657.155,133.877L1624.689,124.216L1637.293,111.756ZM1669.07,104.674L1642.547,111.508L1669.207,118.779L1696.694,111.282L1669.07,104.674ZM1699.687,130.304L1699.941,141.711L1670.188,150.649L1669.871,124.837L1681.438,135.774L1699.687,130.304ZM1638.727,130.304L1656.976,135.774L1668.335,124.577L1668.226,150.649L1638.473,141.711L1638.727,130.304Z" style="fill:var(--coasti-icon-color, #0e4b60);"/>
+            </g>
+        </g>
+    </g>
+</svg>

@@ -30,7 +30,15 @@ To create a completely self-contained HTML file for emailing, run:
 npm run build:singlefile
 ```
 
-This writes `dist-singlefile/index.html`. Send that one file to your colleague;
+The single-file export defaults to light mode. To build the dark-mode version:
+
+```sh
+VITE_COASTI_THEME=dark npm run build:singlefile
+```
+
+Either build writes `dist-singlefile/index.html`. The dev server defaults to dark
+mode for preview; set `VITE_COASTI_THEME=light` to preview light mode. Send the
+exported file to your colleague;
 it contains the chart's JavaScript, CSS, and SVG assets, so it does not need a
 web server, internet connection, or accompanying asset directory. They can
 open it directly in a modern browser.
