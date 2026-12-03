@@ -192,7 +192,7 @@ export const components: ComponentAnchor[] = [
         x: layout.columns.center + 38 + dimensions.smallGap,
         y: layout.rows.transformation + 16 + dimensions.smallGap,
         width: 24,
-        height: dimensions.transformationHeight - 16 - dimensions.smallGap,
+        height: 16 * 3 + dimensions.smallGap * 2,
     },
     {
         id: "fachverfahren",
