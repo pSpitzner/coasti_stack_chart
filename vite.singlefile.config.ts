@@ -4,7 +4,12 @@ import { viteSingleFile } from "vite-plugin-singlefile";
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, process.cwd(), "");
     const isDarkMode = env.VITE_COASTI_THEME === "dark";
-    const pageBackground = isDarkMode ? "#222b34" : "#D1E1EC";
+    const hasTransparentBackground = env.VITE_COASTI_BACKGROUND === "transparent";
+    const pageBackground = hasTransparentBackground
+        ? "transparent"
+        : isDarkMode
+            ? "#222b34"
+            : "#D1E1EC";
 
     return {
         publicDir: false,
@@ -18,7 +23,10 @@ export default defineConfig(({ mode }) => {
                             {
                                 tag: "style",
                                 attrs: { id: "singlefile-export-background" },
-                                children: `body.coasti-demo-page { background: ${pageBackground}; }`,
+                                children: [
+                                    `body.coasti-demo-page { background: ${pageBackground}; }`,
+                                    `body.coasti-demo-page[data-theme="dark"] { background: ${pageBackground}; }`,
+                                ].join("\n"),
                                 injectTo: "head",
                             },
                         ];
