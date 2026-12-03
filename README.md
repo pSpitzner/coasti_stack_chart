@@ -67,7 +67,27 @@ blur effects, and logo interaction are all included:
 import { mount } from "./src";
 
 const chartElement = document.querySelector<HTMLElement>("#coasti-stack-chart");
-if (chartElement) mount(chartElement);
+if (chartElement) {
+  const chart = mount(chartElement);
+  chart.setHighlight({ kind: "architecture", id: "first-product" });
+  // Later: chart.clearHighlight();
+}
+```
+
+`setHighlight()` runs the same interaction state as hovering that chart element,
+without showing its tooltip. Targets can be `component`, `architecture`, or
+`logo`.
+
+The scrollytelling presentation is an optional wrapper around the same chart.
+It activates at `760px` and below; wider screens retain the standalone chart and
+normal hover behavior. The wrapper adds scroll-driven Product 1 and Ingestion
+highlights, plus a coasti-logo overview interaction:
+
+```ts
+import { mountScrollytelling } from "./src/scrolly/mount";
+
+const storyElement = document.querySelector<HTMLElement>("#coasti-story");
+if (storyElement) mountScrollytelling(storyElement);
 ```
 
 For a Slidev presentation, call the module from a mounted Vue component:

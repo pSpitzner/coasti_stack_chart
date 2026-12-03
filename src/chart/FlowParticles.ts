@@ -202,13 +202,28 @@ export class FlowParticles {
             }
         };
 
+        const programmaticHover = (event: Event) => {
+            const anchor = anchorForTarget(event.target);
+            if (!anchor) return;
+
+            const hovered = (event as CustomEvent<{ hovered: boolean }>).detail.hovered;
+            const ids = idsForAnchor(anchor);
+            ids.forEach((id) => {
+                if (hovered) hoveredAnchorIds.add(id);
+                else hoveredAnchorIds.delete(id);
+            });
+            updateVisibility();
+        };
+
         canvas.addEventListener("pointerover", entered);
         canvas.addEventListener("pointerout", left);
+        canvas.addEventListener("coasti:programmatic-hover", programmaticHover);
         canvas.addEventListener("focusin", entered);
         canvas.addEventListener("focusout", left);
         this.removeInteractionListeners = () => {
             canvas.removeEventListener("pointerover", entered);
             canvas.removeEventListener("pointerout", left);
+            canvas.removeEventListener("coasti:programmatic-hover", programmaticHover);
             canvas.removeEventListener("focusin", entered);
             canvas.removeEventListener("focusout", left);
         };

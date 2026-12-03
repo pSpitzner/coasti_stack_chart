@@ -11,6 +11,11 @@ import {
     type CombinedHoverRegionAnchor,
 } from "./CombinedHoverRegion";
 
+export type ChartHighlight =
+    | { kind: "component"; id: string }
+    | { kind: "architecture"; id: string }
+    | { kind: "logo" };
+
 export class CoastiCanvas {
     private readonly coordinates: CoordinateSystem;
     private readonly wrapper: HTMLElement;
@@ -22,6 +27,10 @@ export class CoastiCanvas {
     private readonly flowSegments: FlowSegment[];
     private readonly hoverRegions: CombinedHoverRegionAnchor[];
     private readonly padding: CanvasPadding;
+    private svgNode: SVGSVGElement | null = null;
+    private readonly onLogoHoverChange: ((hovered: boolean) => void) | undefined;
+    private readonly showLogoTooltip: boolean | (() => boolean);
+    private activeHighlight: Element | null = null;
 
     constructor(
         wrapper: HTMLElement,
@@ -33,6 +42,10 @@ export class CoastiCanvas {
         logoConfiguration: LogoConfiguration | undefined,
         flowSegments: FlowSegment[],
         hoverRegions: CombinedHoverRegionAnchor[],
+        options: {
+            onLogoHoverChange?: (hovered: boolean) => void;
+            showLogoTooltip?: boolean | (() => boolean);
+        } = {},
     ) {
         this.wrapper = wrapper;
         this.layout = layout;
@@ -43,6 +56,8 @@ export class CoastiCanvas {
         this.flowSegments = flowSegments;
         this.hoverRegions = hoverRegions;
         this.padding = dimensions.padding;
+        this.onLogoHoverChange = options.onLogoHoverChange;
+        this.showLogoTooltip = options.showLogoTooltip ?? true;
         this.coordinates = new CoordinateSystem(dimensions);
     }
 
@@ -54,6 +69,7 @@ export class CoastiCanvas {
             .attr("viewBox", this.coordinates.canvasViewBox(this.layout))
             .attr("role", "img")
             .attr("aria-label", "Coasti stack component layout");
+        this.svgNode = svg.node();
 
         svg.append("rect")
             .attr("class", "canvas-background")
@@ -79,6 +95,8 @@ export class CoastiCanvas {
                     matrixHeight: this.layout.matrixHeight,
                     x: this.logoConfiguration.x,
                     y: this.logoConfiguration.y,
+                    onHoverChange: this.onLogoHoverChange,
+                    showTooltip: this.showLogoTooltip,
                 },
             ).render();
         }
@@ -89,6 +107,40 @@ export class CoastiCanvas {
         ).render();
         this.renderComponents(svg, tooltip);
         return this;
+    }
+
+    setHighlight(highlight: ChartHighlight | null): void {
+        if (!this.svgNode) return;
+
+        if (this.activeHighlight) {
+            this.dispatchProgrammaticHover(this.activeHighlight, false);
+            this.activeHighlight = null;
+        }
+        if (!highlight) return;
+
+        const selector = highlight.kind === "component"
+            ? `[data-component="${CSS.escape(highlight.id)}"]`
+            : highlight.kind === "architecture"
+                ? `[data-architecture-component="${CSS.escape(highlight.id)}"]`
+                : '[data-logo-component="coasti"]';
+        const target = this.svgNode.querySelector(selector);
+        if (!target) {
+            throw new Error(`No chart element matches highlight: ${selector}`);
+        }
+
+        this.activeHighlight = target;
+        this.dispatchProgrammaticHover(target, true);
+    }
+
+    clearHighlight(): void {
+        this.setHighlight(null);
+    }
+
+    private dispatchProgrammaticHover(target: Element, hovered: boolean): void {
+        target.dispatchEvent(new CustomEvent("coasti:programmatic-hover", {
+            bubbles: true,
+            detail: { hovered },
+        }));
     }
 
     private renderComponents(svg: d3.Selection<SVGSVGElement, unknown, null, undefined>, tooltip: Tooltip): void {

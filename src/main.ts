@@ -1,6 +1,6 @@
 // Defines the chart layout, architecture data, and public mount API.
 import "./style.css";
-import { CoastiCanvas } from "./chart/CoastiCanvas";
+import { CoastiCanvas, type ChartHighlight } from "./chart/CoastiCanvas";
 import type { ArchitectureComponentAnchor } from "./chart/ArchitectureComponent";
 import type { CanvasPadding } from "./chart/CoordinateSystem";
 import type { LogoConfiguration } from "./chart/LogoComponent";
@@ -466,7 +466,20 @@ export const hoverRegions: CombinedHoverRegionAnchor[] = [
     },
 ];
 
-export function mount(target: string | HTMLElement) {
+export interface MountOptions {
+    onLogoHoverChange?: (hovered: boolean) => void;
+    showLogoTooltip?: boolean | (() => boolean);
+}
+
+export interface ChartController {
+    setHighlight(highlight: ChartHighlight | null): void;
+    clearHighlight(): void;
+}
+
+export function mount(
+    target: string | HTMLElement,
+    options: MountOptions = {},
+): ChartController {
     const wrapper =
         typeof target === "string"
             ? document.querySelector<HTMLElement>(target)
@@ -474,7 +487,7 @@ export function mount(target: string | HTMLElement) {
     if (!wrapper)
         throw new Error(`Coasti Stack mount target not found: ${String(target)}`);
     wrapper.replaceChildren();
-    new CoastiCanvas(
+    const canvas = new CoastiCanvas(
         wrapper,
         layout,
         dimensions,
@@ -484,7 +497,12 @@ export function mount(target: string | HTMLElement) {
         logo,
         flowSegments,
         hoverRegions,
+        options,
     ).render();
+    return {
+        setHighlight: (highlight) => canvas.setHighlight(highlight),
+        clearHighlight: () => canvas.clearHighlight(),
+    };
 }
 
 declare global {

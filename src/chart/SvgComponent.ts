@@ -86,7 +86,11 @@ export class SvgComponent {
             .attr("role", "img")
             .attr("aria-label", this.anchor.id);
 
-        const setHovered = (hovered: boolean, event?: PointerEvent) => {
+        const setHovered = (
+            hovered: boolean,
+            event?: PointerEvent,
+            showTooltip = true,
+        ) => {
             this.group.classed("is-hovered", hovered);
             this.layer.classed("has-hovered", hovered);
             const canvas = this.layer.node()?.closest(".coasti-canvas");
@@ -102,7 +106,7 @@ export class SvgComponent {
                 }
             }
             setGroupLinked(canvas, this.anchor.group, hovered);
-            if (hovered) {
+            if (hovered && showTooltip) {
                 if (this.tooltipText !== undefined) {
                     if (event) this.tooltip.show(
                         this.tooltipHeading,
@@ -119,6 +123,13 @@ export class SvgComponent {
         };
 
         this.group
+            .on("coasti:programmatic-hover", (event) => {
+                setHovered(
+                    (event as CustomEvent<{ hovered: boolean }>).detail.hovered,
+                    undefined,
+                    false,
+                );
+            })
             .on("pointerenter", (event) => setHovered(true, event))
             .on("pointermove", (event) => setHovered(true, event))
             .on("pointerleave", () => setHovered(false))

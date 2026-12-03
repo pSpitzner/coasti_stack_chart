@@ -26,6 +26,8 @@ export interface LogoComponentOptions {
     matrixHeight: number;
     x: number;
     y: number;
+    onHoverChange?: (hovered: boolean) => void;
+    showTooltip?: boolean | (() => boolean);
 }
 
 export class LogoComponent {
@@ -133,8 +135,17 @@ export class LogoComponent {
             }
         };
 
-        const setHovered = (hovered: boolean, event?: PointerEvent) => {
+        const setHovered = (
+            hovered: boolean,
+            event?: PointerEvent,
+            showTooltip = true,
+            notify = true,
+        ) => {
+            const wasHovered = logo.classed("is-hovered");
             logo.classed("is-hovered", hovered);
+            if (notify && wasHovered !== hovered) {
+                this.options.onHoverChange?.(hovered);
+            }
             if (hovered) {
                 logo.classed("has-been-hovered", true);
             }
@@ -146,7 +157,10 @@ export class LogoComponent {
             if (canvas) {
                 d3.select(canvas).classed("has-logo-hovered", hovered);
             }
-            if (hovered) {
+            const shouldShowTooltip = typeof this.options.showTooltip === "function"
+                ? this.options.showTooltip()
+                : this.options.showTooltip !== false;
+            if (hovered && showTooltip && shouldShowTooltip) {
                 if (event) {
                     this.tooltip.show(
                         this.options.tooltipHeading,
@@ -168,6 +182,14 @@ export class LogoComponent {
         };
 
         logo
+            .on("coasti:programmatic-hover", (event) => {
+                setHovered(
+                    (event as CustomEvent<{ hovered: boolean }>).detail.hovered,
+                    undefined,
+                    false,
+                    false,
+                );
+            })
             .on("pointerenter", (event) => {
                 interactionBounds = logo.node()?.getBoundingClientRect();
                 setHovered(true, event);

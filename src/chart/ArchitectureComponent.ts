@@ -179,7 +179,11 @@ export class ArchitectureComponent {
                 .attr("fill", "transparent");
         }
 
-        const setHovered = (hovered: boolean, event?: PointerEvent) => {
+        const setHovered = (
+            hovered: boolean,
+            event?: PointerEvent,
+            showTooltip = true,
+        ) => {
             this.group.classed("is-hovered", hovered);
             const architectureLayer = this.group.node()?.parentElement;
             if (architectureLayer) {
@@ -199,7 +203,7 @@ export class ArchitectureComponent {
                         this.getAttribute("data-component") ?? "",
                     );
                 });
-            if (hovered) {
+            if (hovered && showTooltip) {
                 if (this.anchor.tooltipText !== undefined) {
                     if (event) {
                         this.tooltip.show(
@@ -223,6 +227,13 @@ export class ArchitectureComponent {
         };
 
         this.group
+            .on("coasti:programmatic-hover", (event) => {
+                setHovered(
+                    (event as CustomEvent<{ hovered: boolean }>).detail.hovered,
+                    undefined,
+                    false,
+                );
+            })
             .on("pointerenter", (event) => setHovered(true, event))
             .on("pointermove", (event) => setHovered(true, event))
             .on("pointerleave", () => setHovered(false))
