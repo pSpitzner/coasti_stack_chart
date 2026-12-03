@@ -5,6 +5,7 @@ import * as d3 from "d3";
 import { CoordinateSystem } from "./CoordinateSystem";
 import { Tooltip } from "./Tooltip";
 import { setGroupLinked } from "./groupLinking";
+import { isScrollerMode } from "./interactionMode";
 import type { ComponentAnchor } from "./SvgComponent";
 import type { ArchitectureComponentAnchor } from "./ArchitectureComponent";
 
@@ -153,12 +154,22 @@ export class CombinedHoverRegion {
         };
 
         rect
+            .on("coasti:programmatic-hover", (event) => {
+                setHovered(
+                    (event as CustomEvent<{ hovered: boolean }>).detail.hovered,
+                );
+            })
             .on("pointerenter", (event: PointerEvent) => {
+                if (isScrollerMode(rect.node())) return;
                 setHovered(true);
                 showTooltip(event);
             })
-            .on("pointermove", (event: PointerEvent) => showTooltip(event))
-            .on("pointerleave", () => setHovered(false));
+            .on("pointermove", (event: PointerEvent) => {
+                if (!isScrollerMode(rect.node())) showTooltip(event);
+            })
+            .on("pointerleave", () => {
+                if (!isScrollerMode(rect.node())) setHovered(false);
+            });
 
         return this;
     }

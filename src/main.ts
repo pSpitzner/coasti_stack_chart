@@ -146,7 +146,7 @@ export const components: ComponentAnchor[] = [
     },
     {
         id: "cp_frontend_content",
-        tooltipHeading: "Frontend Content",
+        tooltipHeading: "Frontend-Inhalt",
         tooltipText:
             "Zentrale Idee des coasti-Stacks ist, dass alle Inhalte als Quellcode vorliegen, der versionskontrolliert werden kann. So stellen Content-Pakete ihre Berichte als einfache YAML-Dateien bereit, die direkt in Superset importiert werden können.",
         x: layout.columns.center,
@@ -176,7 +176,7 @@ export const components: ComponentAnchor[] = [
     },
     {
         id: "cp_ingestion",
-        tooltipHeading: "Ingestion",
+        tooltipHeading: "Datenübernahme",
         tooltipText:
             "In der sogenannten „Ingestion“ wird eine Teilmenge der Rohdaten vom Fachverfahren in eine dedizierte Datenbank kopiert. Dies geschieht meist in Nachtläufen, sodass der Betrieb des Fachverfahrens vom Content-Paket unbeeinflusst bleibt.",
         x: layout.columns.center,
@@ -186,7 +186,7 @@ export const components: ComponentAnchor[] = [
     },
     {
         id: "cp_storage",
-        tooltipHeading: "Storage",
+        tooltipHeading: "Speicher",
         tooltipText:
             "Enthält sowohl eine Kopie der benötigten Rohdaten als auch die aufbereiteten BI-Daten. Viele Content-Pakete nutzen eine leichtgewichtige DuckDB, die keinen dedizierten Server benötigt.",
         x: layout.columns.center + 38 + dimensions.smallGap,
@@ -206,7 +206,7 @@ export const components: ComponentAnchor[] = [
     },
     {
         id: "fachverfahren_storage",
-        tooltipHeading: "Source Storage",
+        tooltipHeading: "Quellspeicher",
         tooltipText:
             "Die Datenbank der Fachverfahren liegt häufig auf eigenen Servern und spiegelt tagesaktuell den Stand der Sachbearbeitung wider. Content-Pakete greifen ausschließlich lesend zu und beschränken sich auf eine Teilmenge der Daten.",
         x: layout.columns.center + 38 + dimensions.smallGap,
@@ -221,9 +221,9 @@ export const servers: ArchitectureComponentAnchor[] = [
         id: "frontend-server",
         iconId: "server-logo",
         text: "Frontend-<br>Server",
-        tooltipHeading: "Frontend Server",
+        tooltipHeading: "Frontend-Server",
         tooltipText:
-            "Serves Superset dashboards and charts to end users. It receives prepared reporting data from the backend.",
+            "Stellt Superset-Dashboards und Diagramme für Endnutzer:innen bereit. Es erhält aufbereitete Berichtsdaten vom Backend.",
         componentIds: ["superset"],
         x: -36,
         y: 6,
@@ -232,9 +232,9 @@ export const servers: ArchitectureComponentAnchor[] = [
         id: "backend-server",
         iconId: "server-logo",
         text: "Backend-<br>Server",
-        tooltipHeading: "Backend Server",
+        tooltipHeading: "Backend-Server",
         tooltipText:
-            "Runs ingestion, storage, transformations, and orchestration. It prepares reporting data without exposing source systems to the frontend.",
+            "Führt Datenübernahme, Speicherung, Transformation und Orchestrierung aus. Es bereitet Berichtsdaten auf, ohne Quellsysteme für das Frontend freizugeben.",
         componentIds: [
             "content_paket_with_text",
             "weitere_0",
@@ -252,10 +252,10 @@ export const servers: ArchitectureComponentAnchor[] = [
     {
         id: "source-server",
         iconId: "server-logo-gray",
-        text: "Source-<br>Server",
-        tooltipHeading: "Source Server",
+        text: "Quell-<br>Server",
+        tooltipHeading: "Quellserver",
         tooltipText:
-            "Hosts operational data used by the BI pipeline. The backend copies data from here during ingestion.",
+            "Beherbergt operative Daten, die in der BI-Auswertung genutzt werden. Das Backend kopiert diese Daten im Rahmen der Datenübernahme.",
         componentIds: [
             "vorsystem_with_text",
             "weitere_3",
@@ -469,11 +469,13 @@ export const hoverRegions: CombinedHoverRegionAnchor[] = [
 export interface MountOptions {
     onLogoHoverChange?: (hovered: boolean) => void;
     showLogoTooltip?: boolean | (() => boolean);
+    showTooltips?: boolean;
 }
 
 export interface ChartController {
     setHighlight(highlight: ChartHighlight | null): void;
     clearHighlight(): void;
+    setScrollerMode(enabled: boolean): void;
 }
 
 export function mount(
@@ -502,6 +504,7 @@ export function mount(
     return {
         setHighlight: (highlight) => canvas.setHighlight(highlight),
         clearHighlight: () => canvas.clearHighlight(),
+        setScrollerMode: (enabled) => canvas.setScrollerMode(enabled),
     };
 }
 

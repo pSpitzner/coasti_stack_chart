@@ -30,6 +30,7 @@ export class CoastiCanvas {
     private svgNode: SVGSVGElement | null = null;
     private readonly onLogoHoverChange: ((hovered: boolean) => void) | undefined;
     private readonly showLogoTooltip: boolean | (() => boolean);
+    private readonly showTooltips: boolean;
     private activeHighlight: Element | null = null;
 
     constructor(
@@ -45,6 +46,7 @@ export class CoastiCanvas {
         options: {
             onLogoHoverChange?: (hovered: boolean) => void;
             showLogoTooltip?: boolean | (() => boolean);
+            showTooltips?: boolean;
         } = {},
     ) {
         this.wrapper = wrapper;
@@ -58,6 +60,7 @@ export class CoastiCanvas {
         this.padding = dimensions.padding;
         this.onLogoHoverChange = options.onLogoHoverChange;
         this.showLogoTooltip = options.showLogoTooltip ?? true;
+        this.showTooltips = options.showTooltips ?? true;
         this.coordinates = new CoordinateSystem(dimensions);
     }
 
@@ -82,7 +85,7 @@ export class CoastiCanvas {
                 this.padding.top + this.padding.bottom,
             ));
 
-        const tooltip = new Tooltip();
+        const tooltip = new Tooltip(this.showTooltips);
         if (this.logoConfiguration) {
             new LogoComponent(
                 svg.append("g").attr("class", "logo-layer"),
@@ -134,6 +137,26 @@ export class CoastiCanvas {
 
     clearHighlight(): void {
         this.setHighlight(null);
+    }
+
+    setScrollerMode(enabled: boolean): void {
+        if (!this.svgNode) return;
+
+        this.svgNode.classList.toggle("is-scroller-mode", enabled);
+        // Crop unused outer breathing room without rescaling individual elements.
+        this.svgNode.setAttribute(
+            "viewBox",
+            this.coordinates.canvasViewBox(
+                this.layout,
+                enabled ? { left: 18, right: 12, top: 12, bottom: 12 } : undefined,
+            ),
+        );
+        this.clearHighlight();
+        if (enabled) {
+            this.svgNode.querySelectorAll<Element>(
+                ".component, .architecture-component, .logo-component, .component-hover-region",
+            ).forEach((target) => this.dispatchProgrammaticHover(target, false));
+        }
     }
 
     private dispatchProgrammaticHover(target: Element, hovered: boolean): void {

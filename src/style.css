@@ -54,9 +54,11 @@
 .coasti-demo-page {
     --coasti-outer-component-color: #0e4b60;
     --coasti-source-server-color: #808080;
+    --coasti-explanation-color: #0e4b60;
+    --coasti-page-background: #d1e1ec;
     margin: 0;
     min-width: 320px;
-    background: #071a20;
+    background: #d1e1ec;
 }
 
 .coasti-stack-demo {
@@ -227,6 +229,8 @@
 body.coasti-demo-page[data-theme="dark"] {
     --coasti-outer-component-color: #88abba;
     --coasti-source-server-color: #979797;
+    --coasti-explanation-color: #d1e1ec;
+    --coasti-page-background: #222b34;
     background: #222b34;
 }
 

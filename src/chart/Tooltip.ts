@@ -1,8 +1,10 @@
 // Creates and positions the shared HTML tooltip used by chart elements.
 export class Tooltip {
     private readonly element: HTMLDivElement;
+    private readonly enabled: boolean;
 
-    constructor() {
+    constructor(enabled = true) {
+        this.enabled = enabled;
         this.element = document.createElement("div");
         this.element.className = "component-tooltip";
         this.element.setAttribute("role", "tooltip");
@@ -18,6 +20,7 @@ export class Tooltip {
         offsetX = 14,
         offsetY = 14,
     ): void {
+        if (!this.enabled) return;
         this.element.innerHTML = `${heading ? `<strong>${heading}</strong>` : ""}<span>${text}</span>`;
         this.element.style.left = `${event.clientX + offsetX}px`;
         this.element.style.top = `${event.clientY + offsetY}px`;
@@ -29,6 +32,7 @@ export class Tooltip {
         text: string,
         element: SVGGElement,
     ): void {
+        if (!this.enabled) return;
         const bounds = element.getBoundingClientRect();
         this.element.innerHTML = `${heading ? `<strong>${heading}</strong>` : ""}<span>${text}</span>`;
         this.element.style.left = `${bounds.right + 14}px`;

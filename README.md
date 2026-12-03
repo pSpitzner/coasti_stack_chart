@@ -79,9 +79,11 @@ without showing its tooltip. Targets can be `component`, `architecture`, or
 `logo`.
 
 The scrollytelling presentation is an optional wrapper around the same chart.
-It activates at `760px` and below; wider screens retain the standalone chart and
-normal hover behavior. The wrapper adds scroll-driven Product 1 and Ingestion
-highlights, plus a coasti-logo overview interaction:
+Its viewport-sized stages use mandatory snapping (without forced stops) through
+the three servers (top to bottom), the three products (left to right), and then
+Product 2's components. At `760px` and
+below the explanation moves below the graphic. Hovering the coasti logo
+triggers the stack overview:
 
 ```ts
 import { mountScrollytelling } from "./src/scrolly/mount";

@@ -3,6 +3,7 @@ import * as d3 from "d3";
 import { CoordinateSystem } from "./CoordinateSystem";
 import { Tooltip } from "./Tooltip";
 import { setGroupLinked } from "./groupLinking";
+import { isScrollerMode } from "./interactionMode";
 
 const iconFiles = import.meta.glob("../../icons/*.svg", {
     eager: true,
@@ -234,9 +235,15 @@ export class ArchitectureComponent {
                     false,
                 );
             })
-            .on("pointerenter", (event) => setHovered(true, event))
-            .on("pointermove", (event) => setHovered(true, event))
-            .on("pointerleave", () => setHovered(false))
+            .on("pointerenter", (event) => {
+                if (!isScrollerMode(this.group.node())) setHovered(true, event);
+            })
+            .on("pointermove", (event) => {
+                if (!isScrollerMode(this.group.node())) setHovered(true, event);
+            })
+            .on("pointerleave", () => {
+                if (!isScrollerMode(this.group.node())) setHovered(false);
+            })
             .on("focus", () => setHovered(true))
             .on("blur", () => setHovered(false));
 

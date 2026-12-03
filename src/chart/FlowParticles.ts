@@ -1,6 +1,7 @@
 // Renders a diffuse particle stream along supplied matrix-relative flow segments.
 import * as d3 from "d3";
 import { CoordinateSystem } from "./CoordinateSystem";
+import { isScrollerMode } from "./interactionMode";
 
 export interface FlowPoint {
     x: number;
@@ -180,6 +181,7 @@ export class FlowParticles {
             return groupIds.length > 0 ? groupIds : [id];
         };
         const entered = (event: Event) => {
+            if (event.type.startsWith("pointer") && isScrollerMode(canvas)) return;
             const anchor = anchorForTarget(event.target);
             const relatedAnchor = anchorForTarget((event as FocusEvent).relatedTarget);
             if (anchor && anchor !== relatedAnchor) {
@@ -191,6 +193,7 @@ export class FlowParticles {
             }
         };
         const left = (event: Event) => {
+            if (event.type.startsWith("pointer") && isScrollerMode(canvas)) return;
             const anchor = anchorForTarget(event.target);
             const relatedAnchor = anchorForTarget((event as FocusEvent).relatedTarget);
             if (anchor && anchor !== relatedAnchor) {

@@ -2,6 +2,7 @@
 import * as d3 from "d3";
 import { CoordinateSystem } from "./CoordinateSystem";
 import { Tooltip } from "./Tooltip";
+import { isScrollerMode } from "./interactionMode";
 
 const iconFiles = import.meta.glob("../../icons/*.svg", {
     eager: true,
@@ -183,24 +184,24 @@ export class LogoComponent {
 
         logo
             .on("coasti:programmatic-hover", (event) => {
-                setHovered(
-                    (event as CustomEvent<{ hovered: boolean }>).detail.hovered,
-                    undefined,
-                    false,
-                    false,
-                );
+                const hovered = (event as CustomEvent<{ hovered: boolean }>).detail.hovered;
+                if (!hovered) interactionBounds = undefined;
+                setHovered(hovered, undefined, false, false);
             })
             .on("pointerenter", (event) => {
+                if (isScrollerMode(logo.node())) return;
                 interactionBounds = logo.node()?.getBoundingClientRect();
                 setHovered(true, event);
                 updateTileTransform(event);
             })
             .on("pointermove", (event) => {
+                if (isScrollerMode(logo.node())) return;
                 interactionBounds ??= logo.node()?.getBoundingClientRect();
                 setHovered(true, event);
                 updateTileTransform(event);
             })
             .on("pointerleave", () => {
+                if (isScrollerMode(logo.node())) return;
                 interactionBounds = undefined;
                 setHovered(false);
             })

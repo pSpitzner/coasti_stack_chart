@@ -39,15 +39,21 @@ export class CoordinateSystem {
         return this.toSvgUnits(millimetres + padding);
     }
 
-    canvasViewBox(layout: CanvasLayout): string {
+    canvasViewBox(layout: CanvasLayout, crop: Partial<CanvasPadding> = {}): string {
+        const left = crop.left ?? 0;
+        const right = crop.right ?? 0;
+        const top = crop.top ?? 0;
+        const bottom = crop.bottom ?? 0;
         const paddedWidth =
             layout.matrixWidth +
             this.dimensions.padding.left +
-            this.dimensions.padding.right;
+            this.dimensions.padding.right -
+            left - right;
         const paddedHeight =
             layout.matrixHeight +
             this.dimensions.padding.top +
-            this.dimensions.padding.bottom;
-        return `0 0 ${this.toSvgUnits(paddedWidth)} ${this.toSvgUnits(paddedHeight)}`;
+            this.dimensions.padding.bottom -
+            top - bottom;
+        return `${this.toSvgUnits(left)} ${this.toSvgUnits(top)} ${this.toSvgUnits(paddedWidth)} ${this.toSvgUnits(paddedHeight)}`;
     }
 }
