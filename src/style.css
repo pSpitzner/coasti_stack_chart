@@ -50,6 +50,20 @@
         sans-serif;
 }
 
+/* WebKit paints the focus filters through SVG filter attributes instead of the
+   CSS property (see chart/svgFocusFilter.ts). Transitioning `filter` there would
+   only freeze intermediate blur radii in that bridge, so drop it from the
+   transition list and keep the remaining transitions as they are. */
+.coasti-canvas.is-svg-focus-bridge .matrix-background,
+.coasti-canvas.is-svg-focus-bridge .logo-component,
+.coasti-canvas.is-svg-focus-bridge .architecture-component {
+    transition-property: transform;
+}
+
+.coasti-canvas.is-svg-focus-bridge .component {
+    transition-property: opacity, transform;
+}
+
 /* Demo page and shell. Embedders can provide their own wrapper styles. */
 .coasti-demo-page {
     --coasti-outer-component-color: #0e4b60;

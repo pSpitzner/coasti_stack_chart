@@ -4,6 +4,7 @@ import { CoordinateSystem } from "./CoordinateSystem";
 import { Tooltip } from "./Tooltip";
 import { setGroupLinked } from "./groupLinking";
 import { isScrollerMode } from "./interactionMode";
+import { focusLayerClass } from "./svgFocusFilter";
 
 const iconFiles = import.meta.glob("../../icons/*.svg", {
     eager: true,
@@ -95,7 +96,8 @@ export class ArchitectureComponent {
         );
         const iconCenterX = x + iconWidth / 2;
         const iconCenterY = y + iconHeight / 2;
-        const text = this.group
+        const focusLayer = this.group.append("g").attr("class", focusLayerClass);
+        const text = focusLayer
             .append("text")
             .attr("class", "architecture-component-text")
             .style("--architecture-text-size", "18px");
@@ -135,7 +137,7 @@ export class ArchitectureComponent {
         icon.setAttribute("preserveAspectRatio", "xMidYMid meet");
         icon.setAttribute("role", "img");
         icon.setAttribute("aria-label", `${this.anchor.text} icon`);
-        this.group.node()?.appendChild(icon);
+        focusLayer.node()?.appendChild(icon);
 
         switch (this.anchor.textPosition ?? defaultArchitectureOptions.textPosition) {
             case "left":

@@ -4,6 +4,7 @@ import { CoordinateSystem } from "./CoordinateSystem";
 import { Tooltip } from "./Tooltip";
 import { setGroupLinked } from "./groupLinking";
 import { isScrollerMode } from "./interactionMode";
+import { focusLayerClass } from "./svgFocusFilter";
 
 export interface ComponentAnchor {
     id: string;
@@ -78,6 +79,8 @@ export class SvgComponent {
             .style("--component-height", `${height}px`);
 
         this.group
+            .append("g")
+            .attr("class", focusLayerClass)
             .append("image")
             .attr("class", "component-image")
             .attr("href", sourceFor(this.anchor.id))

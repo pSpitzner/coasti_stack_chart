@@ -10,6 +10,10 @@ import {
     CombinedHoverRegion,
     type CombinedHoverRegionAnchor,
 } from "./CombinedHoverRegion";
+import {
+    attachSvgFocusFilterBridge,
+    needsSvgFocusFilterBridge,
+} from "./svgFocusFilter";
 
 export type ChartHighlight =
     | { kind: "component"; id: string }
@@ -109,6 +113,9 @@ export class CoastiCanvas {
             this.flowSegments,
         ).render();
         this.renderComponents(svg, tooltip);
+        if (needsSvgFocusFilterBridge()) {
+            attachSvgFocusFilterBridge(svg.node()!);
+        }
         return this;
     }
 

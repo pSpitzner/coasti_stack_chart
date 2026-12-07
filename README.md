@@ -94,6 +94,11 @@ const storyElement = document.querySelector<HTMLElement>("#coasti-story");
 if (storyElement) mountScrollytelling(storyElement);
 ```
 
+WebKit — and therefore every browser on iOS — does not paint the CSS `filter`
+property on SVG child elements, which the focus blur relies on.
+`src/chart/svgFocusFilter.ts` mirrors the stylesheet's blur and drop-shadow onto
+SVG `filter` attributes there, so the effect survives on those devices.
+
 For a Slidev presentation, call the module from a mounted Vue component:
 
 ```vue

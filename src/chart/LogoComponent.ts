@@ -3,6 +3,7 @@ import * as d3 from "d3";
 import { CoordinateSystem } from "./CoordinateSystem";
 import { Tooltip } from "./Tooltip";
 import { isScrollerMode } from "./interactionMode";
+import { focusLayerClass } from "./svgFocusFilter";
 
 const iconFiles = import.meta.glob("../../icons/*.svg", {
     eager: true,
@@ -57,15 +58,21 @@ export class LogoComponent {
         const matrixPadding = 8;
         const logoWidth = 60;
         const logoHeight = 21;
+        // The class sits on a group so the focus layer inside it can carry the
+        // SVG filter attribute without losing to the CSS declaration.
         const matrixBackground = this.layer
             .append("g")
             .attr("class", "matrix-background-group")
-            .append("rect")
+            .append("g")
             .attr("class", "matrix-background")
             .style("--logo-shift-x", "0px")
             .style("--logo-shift-y", "0px")
             .style("--logo-rotate-x", "0deg")
-            .style("--logo-rotate-y", "0deg")
+            .style("--logo-rotate-y", "0deg");
+        matrixBackground
+            .append("g")
+            .attr("class", focusLayerClass)
+            .append("rect")
             .attr("x", this.coordinates.toSvgPosition(-matrixPadding, "x"))
             .attr("y", this.coordinates.toSvgPosition(-matrixPadding, "y"))
             .attr("width", this.coordinates.toSvgUnits(this.options.matrixWidth + matrixPadding * 2))
@@ -84,7 +91,9 @@ export class LogoComponent {
             .attr("tabindex", 0)
             .attr("role", "group")
             .attr("aria-label", "Coasti logo");
-        logo.append("image")
+        logo.append("g")
+            .attr("class", focusLayerClass)
+            .append("image")
             .attr("class", "coasti-logo")
             .attr("href", logoSource)
             .attr("x", this.coordinates.toSvgPosition(this.options.x, "x"))
