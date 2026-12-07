@@ -3,13 +3,33 @@ import { viteSingleFile } from "vite-plugin-singlefile";
 
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, process.cwd(), "");
-    const isDarkMode = env.VITE_COASTI_THEME === "dark";
+    const theme = (env.VITE_COASTI_THEME ?? "automatic").trim().toLowerCase();
     const hasTransparentBackground = env.VITE_COASTI_BACKGROUND === "transparent";
-    const pageBackground = hasTransparentBackground
-        ? "transparent"
-        : isDarkMode
-            ? "#222b34"
-            : "#D1E1EC";
+    const lightBackground = "#D1E1EC";
+    const darkBackground = "#222b34";
+
+    // The exported page paints its background before any script runs, so the
+    // automatic theme has to express itself through a media query here.
+    const backgroundRules = (() => {
+        if (hasTransparentBackground) {
+            return [
+                "body.coasti-demo-page { background: transparent; }",
+                "body.coasti-demo-page[data-theme=\"dark\"] { background: transparent; }",
+            ];
+        }
+        if (theme === "automatic") {
+            return [
+                `body.coasti-demo-page { background: ${lightBackground}; }`,
+                `body.coasti-demo-page[data-theme="dark"] { background: ${darkBackground}; }`,
+                `@media (prefers-color-scheme: dark) { body.coasti-demo-page:not([data-theme]) { background: ${darkBackground}; } }`,
+            ];
+        }
+        const pageBackground = theme === "dark" ? darkBackground : lightBackground;
+        return [
+            `body.coasti-demo-page { background: ${pageBackground}; }`,
+            `body.coasti-demo-page[data-theme="dark"] { background: ${pageBackground}; }`,
+        ];
+    })();
 
     return {
         publicDir: false,
@@ -23,10 +43,7 @@ export default defineConfig(({ mode }) => {
                             {
                                 tag: "style",
                                 attrs: { id: "singlefile-export-background" },
-                                children: [
-                                    `body.coasti-demo-page { background: ${pageBackground}; }`,
-                                    `body.coasti-demo-page[data-theme="dark"] { background: ${pageBackground}; }`,
-                                ].join("\n"),
+                                children: backgroundRules.join("\n"),
                                 injectTo: "head",
                             },
                         ];
