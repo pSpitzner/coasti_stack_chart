@@ -22,7 +22,9 @@
 
 .coasti-scrollytelling__chart-stage {
     position: sticky;
-    z-index: 2;
+    /* Above the story fade: on elastic overscroll the pinned chart moves a
+       little, and it has to slide over the text, never behind its mask. */
+    z-index: 20;
     top: 0;
     display: flex;
     align-items: center;
@@ -77,10 +79,11 @@
     position: fixed;
     z-index: 10;
     top: 0;
-    right: 18px;
+    /* Stops at the scrollport's content box, so the scrollbar stays visible. */
+    right: var(--coasti-scrollbar-gutter, 0px);
     bottom: 0;
     left: 50%;
-    width: calc(50vw - 18px);
+    width: auto;
     background: linear-gradient(
         to bottom,
         var(--coasti-page-background, #d1e1ec),
@@ -201,9 +204,7 @@
        edge and the text dissolves into the graphic as it scrolls underneath. */
     .coasti-scrollytelling__fade {
         top: 44svh;
-        right: 10px;
         left: 0;
-        width: auto;
     }
 
     .coasti-scrollytelling__step {

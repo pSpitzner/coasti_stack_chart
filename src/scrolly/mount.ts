@@ -165,12 +165,22 @@ export function mountScrollytelling(target: string | HTMLElement): void {
         );
     };
 
+    // The story fade is fixed to the viewport, so it has to know where the
+    // scroller's scrollbar starts; the gutter is reserved by the stylesheet.
+    const updateScrollbarGutter = () => {
+        host.style.setProperty(
+            "--coasti-scrollbar-gutter",
+            `${host.offsetWidth - host.clientWidth}px`,
+        );
+    };
+
     const updateResponsiveMode = () => {
         scrollerActive = !mouseInputMedia.matches;
         host.classList.toggle("is-scroller-active", scrollerActive);
         controller?.setScrollerMode(scrollerActive);
         touchOverviewActive = false;
         updateHighlight();
+        updateScrollbarGutter();
     };
 
     controller = mount(chartHost, {
@@ -262,7 +272,10 @@ export function mountScrollytelling(target: string | HTMLElement): void {
     };
 
     observeSteps();
-    window.addEventListener("resize", observeSteps);
+    window.addEventListener("resize", () => {
+        observeSteps();
+        updateScrollbarGutter();
+    });
 
     // Scrolled back above the first paragraph, the story previews the chart.
     host.addEventListener("scroll", () => {
