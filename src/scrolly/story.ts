@@ -59,7 +59,7 @@ const storySteps: StoryStep[] = [
     {
         id: "overview",
         title: "coasti im Detail",
-        text: "coasti ist eine Software-Harmonie aus verschiedenen Open-Source-Komponenten. Im Kern definiert coasti einen Standard, um die Bauteile so zu strukturieren, dass sie gut zusammenarbeiten.<br>Im folgenden gehen wir die wichtigsten Bausteine durch. Um zu beginnen, scrolle einfach nach unten.",
+        text: "coasti ist eine Software-Harmonie aus verschiedenen Open-Source-Komponenten. Im Kern definiert coasti einen Standard, um die Bauteile so zu strukturieren, dass sie gut zusammenarbeiten.<br>Im folgenden gehen wir die wichtigsten Bausteine durch.<br>Um zu beginnen, scrolle einfach nach unten.",
         highlight: null,
     },
     // The three servers, top to bottom.
@@ -91,50 +91,56 @@ const storySteps: StoryStep[] = [
     {
         id: "second-product",
         title: "",
-        text: "Jedes Produkt besteht aus mehreren Komponenten. Der Aufbau ist immer ähnlich, und wir schauen gleich genauer hin.",
+        text: "Jedes Produkt besteht aus mehreren Komponenten. Der Aufbau ist immer ähnlich, und die Auswahl der Tools ist den Entwickler:innen des Content-Pakets überlassen.",
         highlight: { kind: "architecture", id: "second-product" },
     },
     {
         id: "third-product",
         title: "",
-        text: "Jede:r kann eigene Pakete bauen und beitragen. Die Komponenten eines Pakets lassen sich frei zusammenstellen. Als Starthilfe findet sich in unserem GitHub-Repo ein Beispiel für ein Content-Paket.",
+        text: "Jede:r kann eigene Pakete bauen und beitragen. Die Komponenten eines Pakets lassen sich frei zusammenstellen. Als Starthilfe findet sich in unserem GitHub-Repo ein [[Beispiel für ein Content-Paket|https://github.com/coasti-org/linkfish_genesis_stats]].",
         highlight: { kind: "architecture", id: "third-product" },
     },
     // Product 2's building blocks, Fachverfahren through Frontend-Inhalte.
     {
+        id: "second-product",
+        title: "Welche Bausteine stecken in einem Content Paket?",
+        text: "",
+        highlight: { kind: "architecture", id: "second-product" },
+    },
+    {
         id: "product-2-fachverfahren",
         title: "Fachverfahren",
-        text: "Die meisten Fachverfahren bestehen aus einer Benutzeroberfläche und legen ihre Daten in einer Datenbank ab. Beispiele für Fachverfahren sind HuH (Haushalt), Lämmkomm Lissa (Soziales), Prosoz (Jugend).",
+        text: "sind zwar kein expliziter Teil des Content-Pakets, doch bilden sie die natürliche Datengrundlage.<br>Beispiele für Fachverfahren sind HuH (Haushalt), Lämmkomm Lissa (Soziales), oder Prosoz (Jugend).",
         highlight: { kind: "component", id: "fachverfahren" },
     },
     {
         id: "product-2-fachverfahren_storage",
         title: "Fachverfahren (Storage)",
-        text: "Die Datenbank der Fachverfahren liegt häufig auf eigenen Servern und spiegelt tagesaktuell den Stand der Sachbearbeitung wider. Content-Pakete greifen ausschließlich lesend zu und beschränken sich auf eine Teilmenge der Daten.",
+        text: "Die meisten Fachverfahren bestehen aus einer Benutzeroberfläche und legen ihre Daten in einer Datenbank ab. Diese liegt häufig auf eigenen Servern und spiegelt tagesaktuell den Stand der Sachbearbeitung wider. Content-Pakete greifen ausschließlich lesend zu, und beschränken sich auf eine Teilmenge der Daten.",
         highlight: { kind: "component", id: "fachverfahren_storage" },
     },
     {
         id: "product-2-cp_ingestion",
         title: "Ingestion",
-        text: "In der sogenannten „Ingestion“ wird eine Teilmenge der Rohdaten vom Fachverfahren in eine dedizierte Datenbank kopiert. Dies geschieht meist in Nachtläufen, sodass der Betrieb des Fachverfahrens vom Content-Paket unbeeinflusst bleibt.",
+        text: "In der sogenannten „Ingestion“ wird eine Teilmenge der Rohdaten vom Fachverfahren in eine dedizierte Datenbank kopiert. Dies geschieht meist in Nachtläufen, sodass der Betrieb des Fachverfahrens vom Content-Paket unbeeinflusst bleibt. Beliebte Ingestion Tools sind [[Sling|https://slingdata.io/]] oder [[Airbyte|https://airbyte.com/]]. Oft kommen auch einfache Python-Skripte zum Einsatz.",
         highlight: { kind: "component", id: "cp_ingestion" },
     },
     {
         id: "product-2-cp_storage",
-        title: "Storage",
-        text: "Enthält sowohl eine Kopie der benötigten Rohdaten als auch die aufbereiteten BI-Daten. Viele Content-Pakete nutzen eine leichtgewichtige DuckDB, die keinen dedizierten Server benötigt.",
+        title: "ETL Storage",
+        text: "Für die Transformationen wird nun die Kopie der Rohdaten verwendet. Diese wird zusammen mit den aufbereiteten BI-Daten in einer eigenen Datenbank abgelegt. Viele Content-Pakete nutzen eine leichtgewichtige [[DuckDB|https://duckdb.org/]], die keinen dedizierten Server benötigt.",
         highlight: { kind: "component", id: "cp_storage" },
     },
     {
         id: "product-2-cp_transformation",
         title: "Transformation",
-        text: "Kernstück des Content-Pakets. Hier ist die BI-Logik implementiert: Rohdaten werden bereinigt, verknüpft und aggregiert. Am Ende entstehen aufbereitete Kennzahlen und Dimensionen als Quelldaten für Berichte.",
+        text: "Transformationen bilden die Kernstücke des Content-Pakets und jeder ETL Pipeline ('Extract-Transform-Load'). Hier ist die BI-Logik implementiert: Rohdaten werden bereinigt, verknüpft und aggregiert. Am Ende entstehen aufbereitete Kennzahlen und Dimensionen als Quelldaten für Berichte.<br>Oft kommt hier [[DBT|https://github.com/dbt-labs/dbt]] ('data build tool') zum Einsatz, um Transformationen in SQL zu definieren und zu verdrahten.",
         highlight: { kind: "component", id: "cp_transformation" },
     },
     {
         id: "product-2-cp_orchestration",
         title: "Orchestrierung",
-        text: "Steuert den internen Ablauf des Content-Pakets.<br><br>Z.B. sollten Transformationen nur ausgeführt werden, wenn die Rohdaten auch erfolgreich kopiert wurden. Die Auswahl des Orchestrierungs-Tools ist den Entwickler:innen des Content-Pakets überlassen. Oft kommt Apache Hamilton zum Einsatz.",
+        text: "Alle bisher aufgezählten Komponenten werden durch eine Orchestrierung verbunden; Sie steuert den Ablauf des Content-Pakets.<br>Z.B. sollten Transformationen nur ausgeführt werden, wenn die Rohdaten auch erfolgreich kopiert wurden. Oft kommt [[Apache Hamilton|https://hamilton.apache.org/]] zum Einsatz.",
         highlight: { kind: "component", id: "cp_orchestration" },
     },
     {

@@ -133,12 +133,6 @@
     outline-offset: 2px;
 }
 
-.coasti-scrollytelling__step:first-child p {
-    width: 100%;
-    max-width: none;
-    text-align: center;
-}
-
 .coasti-scrollytelling__step h2:empty {
     display: none;
 }
