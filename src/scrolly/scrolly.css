@@ -87,7 +87,7 @@
     background: linear-gradient(
         to bottom,
         var(--coasti-page-background, #d1e1ec),
-        transparent 96px,
+        transparent 48px,
         transparent calc(100% - 96px),
         var(--coasti-page-background, #d1e1ec)
     );
