@@ -92,7 +92,7 @@ links to the documentation. Story steps may carry a link as
 tapping it on touch devices:
 
 ```ts
-import { mountScrollytelling } from "./src/scrolly/mount";
+import { mountScrollytelling } from "./src/scrolly/story";
 
 const storyElement = document.querySelector<HTMLElement>("#coasti-story");
 if (storyElement) mountScrollytelling(storyElement);
