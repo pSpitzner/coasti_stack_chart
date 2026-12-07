@@ -79,11 +79,13 @@ without showing its tooltip. Targets can be `component`, `architecture`, or
 `logo`.
 
 The scrollytelling presentation is an optional wrapper around the same chart.
-Its viewport-sized stages use mandatory snapping (without forced stops) through
-the three servers (top to bottom), the three products (left to right), and then
-Product 2's components from Fachverfahren through Frontend-Inhalt. At `760px` and
-below the explanation moves below the graphic. Hovering the coasti logo
-triggers the stack overview:
+It only activates on devices without a fine, hover-capable pointer (phones and
+tablets); mouse devices keep the plain hover chart. Its viewport-sized stages use
+mandatory snapping (without forced stops) through the three servers (top to
+bottom), the three products (left to right), and then Product 2's components
+from Fachverfahren through Frontend-Inhalt. At `760px` and below the explanation
+moves below the graphic. Hovering the coasti logo triggers the stack overview,
+tapping it on touch devices:
 
 ```ts
 import { mountScrollytelling } from "./src/scrolly/mount";

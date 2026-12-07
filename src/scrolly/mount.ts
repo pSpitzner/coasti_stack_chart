@@ -149,41 +149,40 @@ export function mountScrollytelling(target: string | HTMLElement): void {
     storyFade.setAttribute("aria-hidden", "true");
     host.append(chartStage, storyColumn, storyFade);
 
+    const mouseInputMedia = window.matchMedia("(any-hover: hover) and (any-pointer: fine)");
+    let scrollerActive = !mouseInputMedia.matches;
     let controller: ChartController | undefined;
-    let logoHovered = false;
     let touchOverviewActive = false;
     let activeStep = introStep;
 
     const updateHighlight = () => {
         controller?.setHighlight(
-            logoHovered || touchOverviewActive ? logoHighlight : activeStep.highlight,
+            !scrollerActive
+                ? null
+                : touchOverviewActive
+                    ? logoHighlight
+                    : activeStep.highlight,
         );
     };
 
+    const updateResponsiveMode = () => {
+        scrollerActive = !mouseInputMedia.matches;
+        host.classList.toggle("is-scroller-active", scrollerActive);
+        controller?.setScrollerMode(scrollerActive);
+        touchOverviewActive = false;
+        updateHighlight();
+    };
+
     controller = mount(chartHost, {
-        showLogoTooltip: false,
-        showTooltips: false,
+        showLogoTooltip: () => !scrollerActive,
+        showTooltips: true,
     });
-    controller.setScrollerMode(true);
-    updateHighlight();
+    updateResponsiveMode();
+    mouseInputMedia.addEventListener("change", updateResponsiveMode);
 
-    // Desktop mouse can hover the logo for the overview. On touch scrollers,
-    // use the explicit tap handler below instead of mouse-style pointer hover.
-    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-        chartHost.addEventListener("pointerover", (event) => {
-            if (!isCoastiLogo(event.target) || isCoastiLogo((event as PointerEvent).relatedTarget)) return;
-            logoHovered = true;
-            updateHighlight();
-        });
-        chartHost.addEventListener("pointerout", (event) => {
-            if (!isCoastiLogo(event.target) || isCoastiLogo((event as PointerEvent).relatedTarget)) return;
-            logoHovered = false;
-            updateHighlight();
-        });
-    }
-
+    // Non-mouse devices use an explicit tap handler for the logo overview.
     chartHost.addEventListener("click", (event) => {
-        if (!window.matchMedia("(hover: none)").matches || !isCoastiLogo(event.target)) return;
+        if (!scrollerActive || !isCoastiLogo(event.target)) return;
         touchOverviewActive = !touchOverviewActive;
         updateHighlight();
     });

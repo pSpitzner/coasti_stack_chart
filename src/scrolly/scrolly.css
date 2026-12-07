@@ -129,6 +129,43 @@
     display: none;
 }
 
+.coasti-scrollytelling:not(.is-scroller-active) {
+    display: block;
+    height: auto;
+    overflow: visible;
+    scrollbar-gutter: auto;
+    overscroll-behavior-y: auto;
+    scroll-snap-type: none;
+}
+
+.coasti-scrollytelling:not(.is-scroller-active) .coasti-scrollytelling__chart-stage {
+    position: relative;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    scroll-snap-align: none;
+}
+
+.coasti-scrollytelling:not(.is-scroller-active) .coasti-scrollytelling__chart-viewport {
+    height: auto;
+}
+
+.coasti-scrollytelling:not(.is-scroller-active) .coasti-scrollytelling__chart {
+    width: min(100%, 1120px);
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+.coasti-scrollytelling:not(.is-scroller-active) .coasti-canvas {
+    max-height: none;
+}
+
+.coasti-scrollytelling:not(.is-scroller-active) .coasti-scrollytelling__story,
+.coasti-scrollytelling:not(.is-scroller-active) .coasti-scrollytelling__fade {
+    display: none;
+}
+
 @media (max-width: 760px) {
     .coasti-scrollytelling {
         display: block;
