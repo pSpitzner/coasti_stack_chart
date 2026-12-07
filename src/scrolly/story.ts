@@ -65,26 +65,26 @@ const storySteps: StoryStep[] = [
     // The three servers, top to bottom.
     {
         id: "frontend-server",
-        title: "Frontend-Server",
-        text: "Stellt Superset-Dashboards und Diagramme für Endnutzer:innen bereit. Es erhält aufbereitete Berichtsdaten vom Backend.",
+        title: "Ein dedizierter Frontend-Server",
+        text: "stellt Superset-Dashboards und Diagramme für Endnutzer:innen bereit. Er erhält nur die aufbereiteten Berichtsdaten vom Backend. So kommen nur relevante Details in die BI-Berichte.",
         highlight: { kind: "architecture", id: "frontend-server" },
     },
     {
         id: "backend-server",
-        title: "Backend-Server",
-        text: "Führt Datenübernahme, Speicherung, Transformation und Orchestrierung aus. Es bereitet Berichtsdaten auf, ohne Quellsysteme für das Frontend freizugeben.",
+        title: "Der Backend-Server",
+        text: "führt Datenübernahme, Speicherung, Transformation und Orchestrierung aus. Hier werden die Berichtsdaten aufbereitet, ohne Quellsysteme für das Frontend freizugeben. So bleiben sensible Daten des dem operativen Betrieb stark isoliert und geschützt.",
         highlight: { kind: "architecture", id: "backend-server" },
     },
     {
         id: "source-server",
         title: "Quellserver",
-        text: "Beherbergt operative Daten, die in der BI-Auswertung genutzt werden. Das Backend kopiert diese Daten im Rahmen der Datenübernahme.",
+        text: "beherbergen Fachverfahren und die operative Daten, die in der BI-Auswertung genutzt werden. Das Backend kopiert ausgewählte Teile der Daten im Rahmen der Ingestion.",
         highlight: { kind: "architecture", id: "source-server" },
     },
     // The three products, left to right.
     {
         id: "first-product",
-        title: "Produkte",
+        title: "Produkte leben nebeneinander",
         text: "Ein coasti-Produkt kombiniert die Daten und Frontend-Bausteine für einen bestimmten Anwendungsfall und setzt in der Regel auf einem bestehenden Fachverfahren auf.<br>coasti skaliert dabei ganz natürlich in die Breite: Produkte leben problemlos nebeneinander.",
         highlight: { kind: "architecture", id: "first-product" },
     },
