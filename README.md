@@ -80,12 +80,13 @@ without showing its tooltip. Targets can be `component`, `architecture`, or
 
 The scrollytelling presentation is an optional wrapper around the same chart.
 It only activates on devices without a fine, hover-capable pointer (phones and
-tablets); mouse devices keep the plain hover chart. Its viewport-sized stages use
-mandatory snapping (without forced stops) through the three servers (top to
-bottom), the three products (left to right), and then Product 2's components
-from Fachverfahren through Frontend-Inhalt. At `760px` and below the explanation
-moves below the graphic. Hovering the coasti logo triggers the stack overview,
-tapping it on touch devices:
+tablets); mouse devices keep the plain hover chart. The chart stays pinned while
+the story scrolls beside it — below it at `760px` and narrower — on a plain
+background, as paragraphs separated by a fixed gap. Whichever paragraph crosses
+the layout's focus line becomes the active step, walking through the three
+servers (top to bottom), the three products (left to right), and then Product 2's
+components from Fachverfahren through Frontend-Inhalt. Hovering the coasti logo
+triggers the stack overview, tapping it on touch devices:
 
 ```ts
 import { mountScrollytelling } from "./src/scrolly/mount";
@@ -93,6 +94,12 @@ import { mountScrollytelling } from "./src/scrolly/mount";
 const storyElement = document.querySelector<HTMLElement>("#coasti-story");
 if (storyElement) mountScrollytelling(storyElement);
 ```
+
+The story rhythm is tunable through `--coasti-story-step-gap` (space between the
+paragraphs), `--coasti-story-focus-line` and `--coasti-story-focus-band` (where
+the active step is anchored, in percent of the scroller height), and
+`--coasti-story-start`/`--coasti-story-end` (padding that lets the first and last
+paragraph reach the focus line).
 
 WebKit — and therefore every browser on iOS — does not paint the CSS `filter`
 property on SVG child elements, which the focus blur relies on.

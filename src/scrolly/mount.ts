@@ -144,10 +144,7 @@ export function mountScrollytelling(target: string | HTMLElement): void {
         storyColumn.append(section);
     }
 
-    const storyFade = document.createElement("div");
-    storyFade.className = "coasti-scrollytelling__fade";
-    storyFade.setAttribute("aria-hidden", "true");
-    host.append(chartStage, storyColumn, storyFade);
+    host.append(chartStage, storyColumn);
 
     const mouseInputMedia = window.matchMedia("(any-hover: hover) and (any-pointer: fine)");
     let scrollerActive = !mouseInputMedia.matches;
@@ -188,95 +185,84 @@ export function mountScrollytelling(target: string | HTMLElement): void {
     });
 
     const stepById = new Map(storySteps.map((step) => [step.id, step]));
-    const observer = new IntersectionObserver((entries) => {
-        const visibleSteps = entries
-            .filter((entry) => entry.isIntersecting)
-            .sort((left, right) => right.intersectionRatio - left.intersectionRatio);
-        if (visibleSteps.length === 0) {
-            if (host.scrollTop < chartStage.offsetHeight && activeStep.id !== introStep.id) {
-                activeStep = introStep;
-                touchOverviewActive = false;
-                updateHighlight();
-            }
-            return;
-        }
+    const observedSteps = Array.from(
+        storyColumn.querySelectorAll<HTMLElement>("[data-story-step]"),
+    );
+    const stepsInFocusBand = new Set<HTMLElement>();
 
-        const stepId = (visibleSteps[0].target as HTMLElement).dataset.storyStep;
-        const step = stepId ? stepById.get(stepId) : undefined;
+    // Layout knowledge stays in the stylesheet: the observer band is built from
+    // the focus line and band size the layout declares, in percentages of the
+    // scroller's own height.
+    const readPercentVariable = (name: string, fallback: number): number => {
+        const raw = window.getComputedStyle(host).getPropertyValue(name).trim();
+        const value = Number.parseFloat(raw);
+        return Number.isFinite(value) && raw.endsWith("%") ? value : fallback;
+    };
+
+    const focusLine = (): number => {
+        const bounds = host.getBoundingClientRect();
+        return bounds.top +
+            bounds.height * (readPercentVariable("--coasti-story-focus-line", 50) / 100);
+    };
+
+    const stepCentre = (section: HTMLElement): number => {
+        const bounds = section.getBoundingClientRect();
+        return bounds.top + bounds.height / 2;
+    };
+
+    const activateStep = (step: StoryStep | undefined) => {
         if (!step || step.id === activeStep.id) return;
         activeStep = step;
         touchOverviewActive = false;
         updateHighlight();
-    }, {
-        root: host,
-        rootMargin: "-40% 0px -40% 0px",
-        threshold: 0,
-    });
-
-    storyColumn.querySelectorAll<HTMLElement>("[data-story-step]")
-        .forEach((section) => observer.observe(section));
-
-    const hasMouseWheel = window.matchMedia("(any-hover: hover) and (any-pointer: fine)");
-    let wheelDelta = 0;
-    let wheelLocked = false;
-    let wheelUnlockTimer = 0;
-    const scheduleWheelUnlock = () => {
-        window.clearTimeout(wheelUnlockTimer);
-        wheelUnlockTimer = window.setTimeout(() => {
-            wheelLocked = false;
-        }, 550);
     };
 
-    const stepScrollPositions = () =>
-        Array.from(storyColumn.querySelectorAll<HTMLElement>("[data-story-step]"))
-            .map((section) => {
-                const sectionTop = section.getBoundingClientRect().top -
-                    host.getBoundingClientRect().top + host.scrollTop;
-                const snapMargin = Number.parseFloat(
-                    window.getComputedStyle(section).scrollMarginTop,
-                ) || 0;
-                return Math.max(0, sectionTop - snapMargin);
-            });
-
-    const advanceOneStep = (direction: number) => {
-        const positions = stepScrollPositions();
-        if (positions.length === 0) return;
-
-        let currentIndex = 0;
-        let currentDistance = Infinity;
-        positions.forEach((position, index) => {
-            const distance = Math.abs(position - host.scrollTop);
-            if (distance < currentDistance) {
-                currentIndex = index;
-                currentDistance = distance;
-            }
-        });
-
-        const nextIndex = Math.max(0, Math.min(positions.length - 1, currentIndex + direction));
-        if (nextIndex === currentIndex) return;
-
-        wheelLocked = true;
-        host.scrollTo({ top: positions[nextIndex], behavior: "smooth" });
-        scheduleWheelUnlock();
-    };
-
-    host.addEventListener("wheel", (event: WheelEvent) => {
-        if (!hasMouseWheel.matches || event.ctrlKey ||
-            Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-
-        event.preventDefault();
-        if (wheelLocked) {
-            wheelDelta = 0;
-            scheduleWheelUnlock();
-            return;
+    // A step becomes active while its text overlaps the band around the focus
+    // line; when several do, the one whose middle is closest to the line wins.
+    // Between paragraphs the current step stays, so the story never flickers.
+    const activateStepNearestFocus = () => {
+        const line = focusLine();
+        let closest: HTMLElement | undefined;
+        let closestDistance = Infinity;
+        for (const section of stepsInFocusBand) {
+            const distance = Math.abs(stepCentre(section) - line);
+            if (distance >= closestDistance) continue;
+            closest = section;
+            closestDistance = distance;
         }
+        if (!closest) return;
+        const stepId = closest.dataset.storyStep;
+        activateStep(stepId ? stepById.get(stepId) : undefined);
+    };
 
-        wheelDelta += event.deltaY;
-        if (Math.abs(wheelDelta) < 80) return;
+    let observer: IntersectionObserver | undefined;
+    const observeSteps = () => {
+        observer?.disconnect();
+        stepsInFocusBand.clear();
+        const focus = readPercentVariable("--coasti-story-focus-line", 50);
+        const band = readPercentVariable("--coasti-story-focus-band", 18);
+        observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                const section = entry.target as HTMLElement;
+                if (entry.isIntersecting) stepsInFocusBand.add(section);
+                else stepsInFocusBand.delete(section);
+            });
+            activateStepNearestFocus();
+        }, {
+            root: host,
+            // Percentages resolve against the root's own height, so the band
+            // follows both the layout breakpoint and viewport changes.
+            rootMargin: `-${focus - band / 2}% 0px -${100 - focus - band / 2}% 0px`,
+            threshold: 0,
+        });
+        observedSteps.forEach((section) => observer?.observe(section));
+    };
 
-        const direction = Math.sign(wheelDelta);
-        wheelDelta = 0;
-        advanceOneStep(direction);
-    }, { passive: false });
+    observeSteps();
+    window.addEventListener("resize", observeSteps);
 
+    // Scrolled back above the first paragraph, the story previews the chart.
+    host.addEventListener("scroll", () => {
+        if (host.scrollTop <= 0) activateStep(introStep);
+    }, { passive: true });
 }

@@ -1,4 +1,12 @@
 .coasti-scrollytelling {
+    /* Fixed rhythm of the story column. The focus line is where a paragraph
+       counts as the active step: the scroller anchors it on the middle of the
+       area the text is visible in, which is read back by the story observer. */
+    --coasti-story-step-gap: 10rem;
+    --coasti-story-focus-line: 50%;
+    --coasti-story-focus-band: 18%;
+    --coasti-story-start: 36svh;
+    --coasti-story-end: 42svh;
     position: relative;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -9,7 +17,6 @@
     overflow-y: auto;
     scrollbar-gutter: stable;
     overscroll-behavior-y: contain;
-    scroll-snap-type: y mandatory;
     background: var(--coasti-page-background, #d1e1ec);
 }
 
@@ -25,7 +32,6 @@
     height: 100svh;
     padding: clamp(12px, 2vw, 28px);
     background: var(--coasti-page-background, #d1e1ec);
-    scroll-snap-align: start;
 }
 
 .coasti-scrollytelling__chart-viewport {
@@ -54,57 +60,23 @@
     --coasti-secondary-blur: 8px;
 }
 
+/* Plain page-coloured panel behind the story, so the text scrolls on a simple
+   background instead of a masked and blurred overlay. */
 .coasti-scrollytelling__story {
+    display: flex;
+    flex-direction: column;
+    gap: var(--coasti-story-step-gap);
     min-width: 0;
+    padding-block: var(--coasti-story-start) var(--coasti-story-end);
     background: var(--coasti-page-background, #d1e1ec);
 }
 
-.coasti-scrollytelling__fade {
-    position: fixed;
-    z-index: 10;
-    top: 0;
-    right: 18px;
-    bottom: 0;
-    left: 50%;
-    width: calc(50vw - 18px);
-    background: linear-gradient(
-        to bottom,
-        var(--coasti-page-background, #d1e1ec),
-        transparent 96px,
-        transparent calc(100% - 96px),
-        var(--coasti-page-background, #d1e1ec)
-    );
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(4px);
-    -webkit-mask-image: linear-gradient(
-        to bottom,
-        #000,
-        transparent 96px,
-        transparent calc(100% - 96px),
-        #000
-    );
-    mask-image: linear-gradient(
-        to bottom,
-        #000,
-        transparent 96px,
-        transparent calc(100% - 96px),
-        #000
-    );
-    pointer-events: none;
-}
-
+/* Steps are only as tall as their text; the fixed gap above separates them. */
 .coasti-scrollytelling__step {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: stretch;
     box-sizing: border-box;
     width: 100%;
-    height: 100svh;
-    min-height: 100svh;
-    padding: clamp(24px, 4vw, 56px);
+    padding: 0 clamp(24px, 4vw, 56px);
     color: var(--coasti-explanation-color, #0e4b60);
-    scroll-snap-align: start;
 }
 
 .coasti-scrollytelling__step h2 {
@@ -128,7 +100,6 @@
 .coasti-scrollytelling__step:first-child p {
     width: 100%;
     max-width: none;
-    padding-top: 24px;
     text-align: center;
 }
 
@@ -168,20 +139,25 @@
     max-height: none;
 }
 
-.coasti-scrollytelling:not(.is-scroller-active) .coasti-scrollytelling__story,
-.coasti-scrollytelling:not(.is-scroller-active) .coasti-scrollytelling__fade {
+.coasti-scrollytelling:not(.is-scroller-active) .coasti-scrollytelling__story {
     display: none;
 }
 
 @media (max-width: 760px) {
     .coasti-scrollytelling {
         display: block;
+        /* The chart owns the top 44svh, so the story is read in the space below
+           it: centre the focus line there and shorten the paragraph gap. */
+        --coasti-story-step-gap: 8rem;
+        --coasti-story-focus-line: 72%;
+        --coasti-story-focus-band: 24%;
+        --coasti-story-start: 10svh;
+        --coasti-story-end: 40svh;
     }
 
     .coasti-scrollytelling__chart-stage {
         height: 44svh;
         padding: 4px;
-        scroll-snap-align: start;
     }
 
     .coasti-scrollytelling__chart-viewport {
@@ -200,29 +176,8 @@
         max-height: 44svh;
     }
 
-    .coasti-scrollytelling__fade {
-        top: 44svh;
-        right: 18px;
-        left: 0;
-        width: auto;
-        background: linear-gradient(
-            to bottom,
-            var(--coasti-page-background, #d1e1ec),
-            transparent 96px,
-            transparent calc(100% - 96px),
-            var(--coasti-page-background, #d1e1ec)
-        );
-    }
-
     .coasti-scrollytelling__step {
-        justify-content: flex-start;
-        padding: 56px 16px 16px;
-        scroll-margin-top: 44svh;
-    }
-
-    .coasti-scrollytelling__step:last-child {
-        height: calc(100svh - 44svh);
-        min-height: calc(100svh - 44svh);
+        padding: 0 16px;
     }
 
     .coasti-scrollytelling__step h2 {
