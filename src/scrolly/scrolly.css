@@ -47,6 +47,13 @@
     max-height: calc(100svh - 32px);
 }
 
+/* The scroller renders the chart small, so the focus effect needs a stronger
+   blur than the full-size hover chart to keep the remaining elements readable. */
+.coasti-scrollytelling.is-scroller-active .coasti-canvas {
+    --coasti-primary-blur: 8px;
+    --coasti-secondary-blur: 8px;
+}
+
 .coasti-scrollytelling__story {
     min-width: 0;
     background: var(--coasti-page-background, #d1e1ec);
