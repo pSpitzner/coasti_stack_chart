@@ -331,10 +331,11 @@ body.coasti-demo-page[data-theme="dark"] {
     cursor: pointer;
 }
 
-/* Shared tooltip */
+/* Shared tooltip. Stays above the scrollytelling chart stage (z-index 20) and
+   its story fade, so hovering the chart keeps the text visible. */
 .component-tooltip {
     position: fixed;
-    z-index: 10;
+    z-index: 30;
     display: grid;
     gap: 8px;
     max-width: 340px;
