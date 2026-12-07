@@ -201,6 +201,10 @@ export function mountScrollytelling(target: string | HTMLElement): void {
     host.append(chartStage, storyColumn, storyFade);
 
     const mouseInputMedia = window.matchMedia("(any-hover: hover) and (any-pointer: fine)");
+    // The stacked layout is chosen by orientation, so rotating a device changes
+    // how the chart is cropped as well as where the story sits.
+    const stackedLayoutMedia = window.matchMedia("(max-aspect-ratio: 1/1)");
+    let stackedLayout = stackedLayoutMedia.matches;
     let scrollerActive = !mouseInputMedia.matches;
     let controller: ChartController | undefined;
     let touchOverviewActive = false;
@@ -227,6 +231,7 @@ export function mountScrollytelling(target: string | HTMLElement): void {
 
     const updateResponsiveMode = () => {
         scrollerActive = !mouseInputMedia.matches;
+        stackedLayout = stackedLayoutMedia.matches;
         host.classList.toggle("is-scroller-active", scrollerActive);
         controller?.setScrollerMode(scrollerActive);
         touchOverviewActive = false;
@@ -324,6 +329,11 @@ export function mountScrollytelling(target: string | HTMLElement): void {
 
     observeSteps();
     window.addEventListener("resize", () => {
+        if (stackedLayoutMedia.matches !== stackedLayout) {
+            stackedLayout = stackedLayoutMedia.matches;
+            controller?.setScrollerMode(scrollerActive);
+            updateHighlight();
+        }
         observeSteps();
         updateScrollbarGutter();
     });

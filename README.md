@@ -81,9 +81,9 @@ without showing its tooltip. Targets can be `component`, `architecture`, or
 The scrollytelling presentation is an optional wrapper around the same chart.
 It only activates on devices without a fine, hover-capable pointer (phones and
 tablets); mouse devices keep the plain hover chart. The chart stays pinned while
-the story scrolls beside it — below it at `760px` and narrower — on a plain
-background that fades the text out towards the edges, as paragraphs separated by
-a fixed gap. Whichever paragraph crosses
+the story scrolls beside it — below it while the viewport is portrait, so a
+rotated phone gets the side-by-side layout — on a plain background that fades the
+text out towards the edges, as paragraphs separated by a fixed gap. Whichever paragraph crosses
 the layout's focus line becomes the active step, walking through the three
 servers (top to bottom), the three products (left to right), Product 2's
 components from Fachverfahren through Frontend-Inhalt, and a closing step that

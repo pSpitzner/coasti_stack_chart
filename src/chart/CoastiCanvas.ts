@@ -14,6 +14,7 @@ import {
     attachSvgFocusFilterBridge,
     needsSvgFocusFilterBridge,
 } from "./svgFocusFilter";
+import { isScrollerMode } from "./interactionMode";
 
 export type ChartHighlight =
     | { kind: "component"; id: string }
@@ -160,7 +161,8 @@ export class CoastiCanvas {
                         left: 18,
                         right: 12,
                         top: 12,
-                        bottom: window.matchMedia("(max-width: 760px)").matches ? 6 : 12,
+                        // Matches the stacked layout in scrolly.css.
+                        bottom: window.matchMedia("(max-aspect-ratio: 1/1)").matches ? 6 : 12,
                     }
                     : undefined,
             ),
@@ -232,5 +234,31 @@ export class CoastiCanvas {
                 tooltip,
             ).render();
         });
+        this.previewComponentBlur(svg, componentLayer);
+    }
+
+    /**
+     * Blur the whole chart as soon as the pointer is on the matrix background,
+     * using the same classes a component hover sets — only without keeping any
+     * block sharp. Moving from there onto a component then sharpens just that
+     * block instead of snapping the chart at once.
+     */
+    private previewComponentBlur(
+        svg: d3.Selection<SVGSVGElement, unknown, null, undefined>,
+        componentLayer: d3.Selection<SVGGElement, unknown, null, undefined>,
+    ): void {
+        const matrixBackground = svg.select<SVGGElement>(".matrix-background");
+        if (matrixBackground.empty()) return;
+
+        const setHovered = (hovered: boolean) => {
+            if (isScrollerMode(matrixBackground.node())) return;
+            svg.classed("has-hovered", hovered)
+                .classed("has-component-hovered", hovered);
+            componentLayer.classed("has-hovered", hovered);
+        };
+
+        matrixBackground
+            .on("pointerenter", () => setHovered(true))
+            .on("pointerleave", () => setHovered(false));
     }
 }

@@ -48,6 +48,13 @@
     padding: 0;
 }
 
+/* Keep the chart inside its column while the scroller is active: the demo shell
+   forces a wide diagram on narrow screens, which would push the side-by-side
+   layout apart. The plain hover chart keeps that legacy behaviour. */
+.coasti-scrollytelling.is-scroller-active .coasti-scrollytelling__chart {
+    min-width: 0;
+}
+
 .coasti-scrollytelling__chart .coasti-canvas {
     display: block;
     width: 100%;
@@ -174,7 +181,10 @@
     display: none;
 }
 
-@media (max-width: 760px) {
+/* Stacked layout whenever the viewport is portrait: on a phone the side-by-side
+   layout only fits once the device is rotated, so don't wait for a width
+   breakpoint there. */
+@media (max-aspect-ratio: 1/1) {
     .coasti-scrollytelling {
         display: block;
         /* The chart owns the top 44svh, so the story is read in the space below
