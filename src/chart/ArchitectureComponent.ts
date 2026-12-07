@@ -5,12 +5,17 @@ import { Tooltip } from "./Tooltip";
 import { setGroupLinked } from "./groupLinking";
 import { isScrollerMode } from "./interactionMode";
 import { focusLayerClass } from "./svgFocusFilter";
+// Architecture icons are inlined as markup because they are parsed into the
+// chart. Only the icons the layout uses are imported: the folder also holds the
+// artwork the block SVGs were built from, which must not end up in the bundle.
+import boxIcon from "../../icons/box_free.svg?raw";
+import serverIcon from "../../icons/server-logo.svg?raw";
 
-const iconFiles = import.meta.glob("../../icons/*.svg", {
-    eager: true,
-    import: "default",
-    query: "?raw",
-}) as Record<string, string>;
+const iconSources: Record<string, string> = {
+    box: boxIcon,
+    "server-logo": serverIcon,
+    "server-logo-gray": serverIcon,
+};
 
 export type ArchitectureTextPosition = "left" | "right" | "above" | "below";
 export type ArchitectureTextAlign = "left" | "center" | "right";
@@ -43,22 +48,12 @@ const defaultArchitectureOptions = {
     textGap: 4,
 };
 
-const iconAliases: Record<string, string> = {
-    box: "box_free",
-    "server-logo-gray": "server-logo",
-};
-
 function sourceFor(iconId: string): string {
-    const sourceIconId = iconAliases[iconId] ?? iconId;
-    const filePath = Object.keys(iconFiles).find((path) =>
-        path.endsWith(`/${sourceIconId}.svg`),
-    );
-
-    if (!filePath) {
+    const source = iconSources[iconId];
+    if (!source) {
         throw new Error(`No architecture icon found for ${iconId}.svg`);
     }
-
-    return iconFiles[filePath];
+    return source;
 }
 
 export class ArchitectureComponent {

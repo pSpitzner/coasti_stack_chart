@@ -5,14 +5,9 @@ import { Tooltip } from "./Tooltip";
 import { isScrollerMode } from "./interactionMode";
 import { focusLayerClass } from "./svgFocusFilter";
 
-const iconFiles = import.meta.glob("../../icons/*.svg", {
-    eager: true,
-    import: "default",
-    query: "?url",
-}) as Record<string, string>;
-
-const logoSource = iconFiles["/icons/coasti.svg"] ??
-    Object.entries(iconFiles).find(([path]) => path.endsWith("/coasti.svg"))?.[1];
+// Only the logo is bundled. The folder also holds the artwork used to build the
+// block SVGs, which must not be emitted as assets.
+import logoSource from "../../icons/coasti.svg?url";
 
 export interface LogoConfiguration {
     tooltipHeading?: string;
