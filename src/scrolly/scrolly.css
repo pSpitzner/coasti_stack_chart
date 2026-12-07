@@ -71,6 +71,26 @@
     background: var(--coasti-page-background, #d1e1ec);
 }
 
+/* Softens the story against the chart: the plain page colour fades in from the
+   top and bottom edges, so text dissolves instead of ending on a hard cut. */
+.coasti-scrollytelling__fade {
+    position: fixed;
+    z-index: 10;
+    top: 0;
+    right: 18px;
+    bottom: 0;
+    left: 50%;
+    width: calc(50vw - 18px);
+    background: linear-gradient(
+        to bottom,
+        var(--coasti-page-background, #d1e1ec),
+        transparent 96px,
+        transparent calc(100% - 96px),
+        var(--coasti-page-background, #d1e1ec)
+    );
+    pointer-events: none;
+}
+
 /* Steps are only as tall as their text; the fixed gap above separates them. */
 .coasti-scrollytelling__step {
     box-sizing: border-box;
@@ -139,7 +159,8 @@
     max-height: none;
 }
 
-.coasti-scrollytelling:not(.is-scroller-active) .coasti-scrollytelling__story {
+.coasti-scrollytelling:not(.is-scroller-active) .coasti-scrollytelling__story,
+.coasti-scrollytelling:not(.is-scroller-active) .coasti-scrollytelling__fade {
     display: none;
 }
 
@@ -174,6 +195,15 @@
 
     .coasti-scrollytelling__chart .coasti-canvas {
         max-height: 44svh;
+    }
+
+    /* The chart owns the top of the screen, so the upper fade starts at its
+       edge and the text dissolves into the graphic as it scrolls underneath. */
+    .coasti-scrollytelling__fade {
+        top: 44svh;
+        right: 10px;
+        left: 0;
+        width: auto;
     }
 
     .coasti-scrollytelling__step {

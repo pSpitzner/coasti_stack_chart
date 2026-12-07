@@ -144,7 +144,10 @@ export function mountScrollytelling(target: string | HTMLElement): void {
         storyColumn.append(section);
     }
 
-    host.append(chartStage, storyColumn);
+    const storyFade = document.createElement("div");
+    storyFade.className = "coasti-scrollytelling__fade";
+    storyFade.setAttribute("aria-hidden", "true");
+    host.append(chartStage, storyColumn, storyFade);
 
     const mouseInputMedia = window.matchMedia("(any-hover: hover) and (any-pointer: fine)");
     let scrollerActive = !mouseInputMedia.matches;
