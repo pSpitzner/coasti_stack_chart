@@ -9,17 +9,41 @@ interface StoryStep {
     highlight: ChartHighlight | null;
 }
 
+// A story line can carry a link as `[[label|https://…]]`; everything else stays
+// plain text so the story content never has to be trusted as markup.
+const linkToken = /\[\[([^\]|]+)\|(https?:\/\/[^\]]+)\]\]/g;
+
 function plainText(markup: string): string {
     return markup
+        .replace(linkToken, (_, label: string) => label)
         .replace(/<br\s*\/?>/gi, "\n\n")
         .replace(/<[^>]*>/g, "");
+}
+
+function renderStoryLine(line: string): Node[] {
+    const nodes: Node[] = [];
+    let cursor = 0;
+    for (const match of line.matchAll(linkToken)) {
+        if (match.index > cursor) {
+            nodes.push(document.createTextNode(line.slice(cursor, match.index)));
+        }
+        const link = document.createElement("a");
+        link.href = match[2];
+        link.textContent = match[1];
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        nodes.push(link);
+        cursor = match.index + match[0].length;
+    }
+    if (cursor < line.length) nodes.push(document.createTextNode(line.slice(cursor)));
+    return nodes;
 }
 
 function renderStoryText(element: HTMLParagraphElement, markup: string): void {
     element.replaceChildren();
     markup.split(/<br\s*\/?>/gi).forEach((line, index) => {
         if (index > 0) element.append(document.createElement("br"));
-        element.append(document.createTextNode(line));
+        element.append(...renderStoryLine(line));
     });
 }
 
@@ -101,12 +125,20 @@ const productTwoComponentSteps: StoryStep[] = productTwoComponentOrder.map((id) 
     };
 });
 
+const outroStep: StoryStep = {
+    id: "outro",
+    title: "Das ist der coasti Stack",
+    text: "Für weitere technische Details, wirf gern einen Blick in unsere [[Dokumentation|https://coasti.readthedocs.io/de/latest/]].",
+    highlight: null,
+};
+
 const storySteps = [
     introStep,
     overviewStep,
     ...serverSteps,
     ...productSteps,
     ...productTwoComponentSteps,
+    outroStep,
 ];
 
 export function mountScrollytelling(target: string | HTMLElement): void {

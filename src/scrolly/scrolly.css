@@ -120,6 +120,19 @@
     white-space: pre-line;
 }
 
+.coasti-scrollytelling__step p a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+}
+
+.coasti-scrollytelling__step p a:focus-visible {
+    border-radius: 2px;
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
 .coasti-scrollytelling__step:first-child p {
     width: 100%;
     max-width: none;

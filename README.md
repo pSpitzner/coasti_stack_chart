@@ -85,9 +85,11 @@ the story scrolls beside it — below it at `760px` and narrower — on a plain
 background that fades the text out towards the edges, as paragraphs separated by
 a fixed gap. Whichever paragraph crosses
 the layout's focus line becomes the active step, walking through the three
-servers (top to bottom), the three products (left to right), and then Product 2's
-components from Fachverfahren through Frontend-Inhalt. Hovering the coasti logo
-triggers the stack overview, tapping it on touch devices:
+servers (top to bottom), the three products (left to right), Product 2's
+components from Fachverfahren through Frontend-Inhalt, and a closing step that
+links to the documentation. Story steps may carry a link as
+`[[label|https://…]]`. Hovering the coasti logo triggers the stack overview,
+tapping it on touch devices:
 
 ```ts
 import { mountScrollytelling } from "./src/scrolly/mount";
