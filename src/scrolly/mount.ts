@@ -1,5 +1,5 @@
 import "./scrolly.css";
-import { components, mount, products, servers, type ChartController } from "../main";
+import { mount, type ChartController } from "../main";
 import type { ChartHighlight } from "../chart/CoastiCanvas";
 
 interface StoryStep {
@@ -12,13 +12,6 @@ interface StoryStep {
 // A story line can carry a link as `[[label|https://…]]`; everything else stays
 // plain text so the story content never has to be trusted as markup.
 const linkToken = /\[\[([^\]|]+)\|(https?:\/\/[^\]]+)\]\]/g;
-
-function plainText(markup: string): string {
-    return markup
-        .replace(linkToken, (_, label: string) => label)
-        .replace(/<br\s*\/?>/gi, "\n\n")
-        .replace(/<[^>]*>/g, "");
-}
 
 function renderStoryLine(line: string): Node[] {
     const nodes: Node[] = [];
@@ -52,35 +45,43 @@ function isCoastiLogo(target: EventTarget | null): boolean {
     return target.closest('[data-logo-component="coasti"]') !== null;
 }
 
-const introStep: StoryStep = {
-    id: "intro",
-    title: "",
-    text: "Scrolle um mehr zu erfahren!",
-    highlight: null,
-};
-
-const overviewStep: StoryStep = {
-    id: "overview",
-    title: "coasti-Stack",
-    text: plainText("coasti ist eine Software-Harmonie aus verschiedenen Open-Source-Komponenten. Im Kern definiert coasti einen Standard, um die Bauteile so zu strukturieren, dass sie gut zusammenarbeiten."),
-    highlight: null,
-};
-
 const logoHighlight: ChartHighlight = { kind: "logo" };
 
-const serverOrder = ["frontend-server", "backend-server", "source-server"];
-const serverSteps: StoryStep[] = serverOrder.map((id) => {
-    const server = servers.find((item) => item.id === id);
-    if (!server) throw new Error(`Missing scrollytelling server: ${id}`);
-    return {
-        id: server.id,
-        title: server.tooltipHeading ?? plainText(server.text),
-        text: plainText(server.tooltipText ?? ""),
-        highlight: { kind: "architecture", id: server.id },
-    };
-});
-
-const productSteps: StoryStep[] = [
+/**
+ * The story, authored step by step.
+ *
+ * - `text`: plain text, with `<br>` line breaks and `[[label|url]]` links.
+ * - `highlight`: chart focus while the step is active — an `architecture` or
+ *   `component` id, `logo` for the overview, or `null` to leave the chart sharp.
+ * - `id`: free-form; only used to identify the step.
+ */
+const storySteps: StoryStep[] = [
+    {
+        id: "overview",
+        title: "coasti im Detail",
+        text: "coasti ist eine Software-Harmonie aus verschiedenen Open-Source-Komponenten. Im Kern definiert coasti einen Standard, um die Bauteile so zu strukturieren, dass sie gut zusammenarbeiten.<br>Im folgenden gehen wir die wichtigsten Bausteine durch. Um zu beginnen, scrolle einfach nach unten.",
+        highlight: null,
+    },
+    // The three servers, top to bottom.
+    {
+        id: "frontend-server",
+        title: "Frontend-Server",
+        text: "Stellt Superset-Dashboards und Diagramme für Endnutzer:innen bereit. Es erhält aufbereitete Berichtsdaten vom Backend.",
+        highlight: { kind: "architecture", id: "frontend-server" },
+    },
+    {
+        id: "backend-server",
+        title: "Backend-Server",
+        text: "Führt Datenübernahme, Speicherung, Transformation und Orchestrierung aus. Es bereitet Berichtsdaten auf, ohne Quellsysteme für das Frontend freizugeben.",
+        highlight: { kind: "architecture", id: "backend-server" },
+    },
+    {
+        id: "source-server",
+        title: "Quellserver",
+        text: "Beherbergt operative Daten, die in der BI-Auswertung genutzt werden. Das Backend kopiert diese Daten im Rahmen der Datenübernahme.",
+        highlight: { kind: "architecture", id: "source-server" },
+    },
+    // The three products, left to right.
     {
         id: "first-product",
         title: "Produkte",
@@ -99,47 +100,59 @@ const productSteps: StoryStep[] = [
         text: "Jede:r kann eigene Pakete bauen und beitragen. Die Komponenten eines Pakets lassen sich frei zusammenstellen. Als Starthilfe findet sich in unserem GitHub-Repo ein Beispiel für ein Content-Paket.",
         highlight: { kind: "architecture", id: "third-product" },
     },
+    // Product 2's building blocks, Fachverfahren through Frontend-Inhalte.
+    {
+        id: "product-2-fachverfahren",
+        title: "Fachverfahren",
+        text: "Die meisten Fachverfahren bestehen aus einer Benutzeroberfläche und legen ihre Daten in einer Datenbank ab. Beispiele für Fachverfahren sind HuH (Haushalt), Lämmkomm Lissa (Soziales), Prosoz (Jugend).",
+        highlight: { kind: "component", id: "fachverfahren" },
+    },
+    {
+        id: "product-2-fachverfahren_storage",
+        title: "Fachverfahren (Storage)",
+        text: "Die Datenbank der Fachverfahren liegt häufig auf eigenen Servern und spiegelt tagesaktuell den Stand der Sachbearbeitung wider. Content-Pakete greifen ausschließlich lesend zu und beschränken sich auf eine Teilmenge der Daten.",
+        highlight: { kind: "component", id: "fachverfahren_storage" },
+    },
+    {
+        id: "product-2-cp_ingestion",
+        title: "Ingestion",
+        text: "In der sogenannten „Ingestion“ wird eine Teilmenge der Rohdaten vom Fachverfahren in eine dedizierte Datenbank kopiert. Dies geschieht meist in Nachtläufen, sodass der Betrieb des Fachverfahrens vom Content-Paket unbeeinflusst bleibt.",
+        highlight: { kind: "component", id: "cp_ingestion" },
+    },
+    {
+        id: "product-2-cp_storage",
+        title: "Storage",
+        text: "Enthält sowohl eine Kopie der benötigten Rohdaten als auch die aufbereiteten BI-Daten. Viele Content-Pakete nutzen eine leichtgewichtige DuckDB, die keinen dedizierten Server benötigt.",
+        highlight: { kind: "component", id: "cp_storage" },
+    },
+    {
+        id: "product-2-cp_transformation",
+        title: "Transformation",
+        text: "Kernstück des Content-Pakets. Hier ist die BI-Logik implementiert: Rohdaten werden bereinigt, verknüpft und aggregiert. Am Ende entstehen aufbereitete Kennzahlen und Dimensionen als Quelldaten für Berichte.",
+        highlight: { kind: "component", id: "cp_transformation" },
+    },
+    {
+        id: "product-2-cp_orchestration",
+        title: "Orchestrierung",
+        text: "Steuert den internen Ablauf des Content-Pakets.<br><br>Z.B. sollten Transformationen nur ausgeführt werden, wenn die Rohdaten auch erfolgreich kopiert wurden. Die Auswahl des Orchestrierungs-Tools ist den Entwickler:innen des Content-Pakets überlassen. Oft kommt Apache Hamilton zum Einsatz.",
+        highlight: { kind: "component", id: "cp_orchestration" },
+    },
+    {
+        id: "product-2-cp_frontend_content",
+        title: "Frontend-Inhalte",
+        text: "Eine zentrale Idee von coasti ist, dass alle Inhalte als Quellcode vorliegen, der versionskontrolliert werden kann. So stellen Content-Pakete ihre Berichte als einfache YAML-Dateien bereit, die direkt in Superset importiert werden können.",
+        highlight: { kind: "component", id: "cp_frontend_content" },
+    },
+    // Closing step: no highlight, just a pointer to the documentation.
+    {
+        id: "outro",
+        title: "Das war der coasti Stack im Schnelldurchlauf",
+        text: "Für weitere technische Details, wirf gern einen Blick in unsere [[Dokumentation|https://coasti.readthedocs.io/de/latest/]].",
+        highlight: null,
+    },
 ];
 
-const productTwo = products.find((product) => product.id === "second-product");
-if (!productTwo) throw new Error("Missing Product 2 scrollytelling anchor.");
-
-const productTwoComponentOrder = [
-    "fachverfahren",
-    "fachverfahren_storage",
-    "cp_ingestion",
-    "cp_storage",
-    "cp_transformation",
-    "cp_orchestration",
-    "cp_frontend_content",
-];
-
-const productTwoComponentSteps: StoryStep[] = productTwoComponentOrder.map((id) => {
-    const component = components.find((item) => item.id === id);
-    if (!component) throw new Error(`Missing Product 2 component: ${id}`);
-    return {
-        id: `product-2-${component.id}`,
-        title: component.tooltipHeading ?? component.id,
-        text: plainText(component.tooltipText ?? ""),
-        highlight: { kind: "component", id: component.id },
-    };
-});
-
-const outroStep: StoryStep = {
-    id: "outro",
-    title: "Das ist der coasti Stack",
-    text: "Für weitere technische Details, wirf gern einen Blick in unsere [[Dokumentation|https://coasti.readthedocs.io/de/latest/]].",
-    highlight: null,
-};
-
-const storySteps = [
-    introStep,
-    overviewStep,
-    ...serverSteps,
-    ...productSteps,
-    ...productTwoComponentSteps,
-    outroStep,
-];
+const firstStep = storySteps[0];
 
 export function mountScrollytelling(target: string | HTMLElement): void {
     const host = typeof target === "string"
@@ -185,7 +198,7 @@ export function mountScrollytelling(target: string | HTMLElement): void {
     let scrollerActive = !mouseInputMedia.matches;
     let controller: ChartController | undefined;
     let touchOverviewActive = false;
-    let activeStep = introStep;
+    let activeStep = firstStep;
 
     const updateHighlight = () => {
         controller?.setHighlight(
@@ -311,6 +324,6 @@ export function mountScrollytelling(target: string | HTMLElement): void {
 
     // Scrolled back above the first paragraph, the story previews the chart.
     host.addEventListener("scroll", () => {
-        if (host.scrollTop <= 0) activateStep(introStep);
+        if (host.scrollTop <= 0) activateStep(firstStep);
     }, { passive: true });
 }

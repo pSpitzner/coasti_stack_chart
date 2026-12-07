@@ -148,7 +148,7 @@ export const components: ComponentAnchor[] = [
         id: "cp_frontend_content",
         tooltipHeading: "Frontend-Inhalte",
         tooltipText:
-            "Zentrale Idee des coasti-Stacks ist, dass alle Inhalte als Quellcode vorliegen, der versionskontrolliert werden kann. So stellen Content-Pakete ihre Berichte als einfache YAML-Dateien bereit, die direkt in Superset importiert werden können.",
+            "Eine zentrale Idee von coasti ist, dass alle Inhalte als Quellcode vorliegen, der versionskontrolliert werden kann. So stellen Content-Pakete ihre Berichte als einfache YAML-Dateien bereit, die direkt in Superset importiert werden können.",
         x: layout.columns.center,
         y: layout.rows.transformation,
         width: dimensions.columnWidth,
